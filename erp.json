@@ -1,0 +1,62 @@
+[
+  {
+    "id": 1781185722518,
+    "title": "NSB",
+    "description": "Team Members\nNiki, Boti, Szabi",
+    "image": "",
+    "type": "text",
+    "code": "",
+    "linkText": "Open link",
+    "href": ""
+  },
+  {
+    "id": 1781185844273,
+    "title": "Tasks",
+    "description": "-Develop an offline ERP system using a modular MVC architecture and local file storage.\n-Implement separate CRM, Sales, and HR modules with clear separation of responsibilities.\n-Provide basic CRUD operations (create, read, update, delete) for all modules.\n-Implement advanced data processing features, including searching, filtering, statistics, and revenue analysis.",
+    "image": "",
+    "type": "text",
+    "code": "",
+    "linkText": "Open link",
+    "href": ""
+  },
+  {
+    "id": 1781185772126,
+    "title": "Teamwork",
+    "description": "-Split modules early, worked smoothly together (worked together before)\n-Helped each other whenever someone got stuck\n-Finished the project on time",
+    "image": "",
+    "type": "text",
+    "code": "",
+    "linkText": "Open link",
+    "href": ""
+  },
+  {
+    "id": 1781185804109,
+    "title": "Challenges",
+    "description": "-☕ Coffee spill — laptop wouldn't turn on, unpushed changes at risk\n-Learning higher-order functions (reduce) over if/else, for loops\n-More complex project → relied on each other more",
+    "image": "",
+    "type": "text",
+    "code": "",
+    "linkText": "Open link",
+    "href": ""
+  },
+  {
+    "id": 1781185856803,
+    "title": "Software Preview",
+    "description": "",
+    "image": "",
+    "type": "text",
+    "code": "",
+    "linkText": "Open link",
+    "href": ""
+  },
+  {
+    "id": 1781185895982,
+    "title": "Thank you for your attention!",
+    "description": "If you have any question you can ask now.",
+    "image": "",
+    "type": "text",
+    "code": "",
+    "linkText": "Open link",
+    "href": ""
+  }
+]

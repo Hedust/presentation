@@ -1,162 +1,211 @@
 import { useRef } from 'react';
-import { Reorder, motion } from 'framer-motion';
-import { Video, Code, ImageIcon, Edit2, Trash2, FileText, ChevronLeft, ChevronRight, Link2 } from 'lucide-react';
+import {
+    DndContext,
+    closestCenter,
+    PointerSensor,
+    KeyboardSensor,
+    useSensor,
+    useSensors,
+} from '@dnd-kit/core';
+import {
+    SortableContext,
+    horizontalListSortingStrategy,
+    useSortable,
+    arrayMove,
+    sortableKeyboardCoordinates,
+} from '@dnd-kit/sortable';
+import {
+    restrictToHorizontalAxis,
+    restrictToFirstScrollableAncestor,
+} from '@dnd-kit/modifiers';
+import { CSS } from '@dnd-kit/utilities';
+import { Video, Code, ImageIcon, Edit2, Trash2, ScrollText, ChevronLeft, ChevronRight, Link2 } from 'lucide-react';
+
+const iconFor = (type) => {
+    switch (type) {
+        case 'code': return <Code size={34} strokeWidth={1.5} />;
+        case 'video': return <Video size={34} strokeWidth={1.5} />;
+        case 'link': return <Link2 size={34} strokeWidth={1.5} />;
+        case 'text': return <ScrollText size={34} strokeWidth={1.5} />;
+        default: return <ImageIcon size={34} strokeWidth={1.5} />;
+    }
+};
 
 const SlideRow = ({ title, slides = [], onReorder, onEdit, onDelete }) => {
     const isReorderable = !!onReorder;
     const trackRef = useRef(null);
 
+    const sensors = useSensors(
+        // A small distance threshold means a plain click never starts a drag.
+        useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
+        useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+    );
+
     const scrollTrack = (direction) => {
         const track = trackRef.current;
-        if (!track) {
-            return;
-        }
-
-        track.scrollBy({
-            left: direction * 360,
-            behavior: 'smooth',
-        });
+        if (!track) return;
+        track.scrollBy({ left: direction * 360, behavior: 'smooth' });
     };
+
+    const handleDragEnd = ({ active, over }) => {
+        if (!over || active.id === over.id) return;
+        const oldIndex = slides.findIndex((s) => s.id === active.id);
+        const newIndex = slides.findIndex((s) => s.id === over.id);
+        if (oldIndex === -1 || newIndex === -1) return;
+        onReorder(arrayMove(slides, oldIndex, newIndex));
+    };
+
+    const header = title && (
+        <div className="forecast-row-header">
+            <div>
+                <p className="eyebrow">collection</p>
+                <h2>{title}</h2>
+            </div>
+            <div className="row-actions">
+                <span className="row-count glass">{slides.length} slides</span>
+                <div className="row-scroll-buttons">
+                    <button type="button" className="glass forecast-icon-button" onClick={() => scrollTrack(-1)} aria-label={`Scroll ${title} left`}>
+                        <ChevronLeft size={16} />
+                    </button>
+                    <button type="button" className="glass forecast-icon-button" onClick={() => scrollTrack(1)} aria-label={`Scroll ${title} right`}>
+                        <ChevronRight size={16} />
+                    </button>
+                </div>
+            </div>
+        </div>
+    );
 
     return (
         <section className="forecast-row">
-            {title && (
-                <div className="forecast-row-header">
-                    <div>
-                        <p className="eyebrow">Pokédex Lane</p>
-                        <h2>{title}</h2>
-                    </div>
-                    <div className="row-actions">
-                        <span className="row-count glass">{slides.length} cards</span>
-                        <div className="row-scroll-buttons">
-                            <button
-                                type="button"
-                                className="glass forecast-icon-button"
-                                onClick={() => scrollTrack(-1)}
-                                aria-label={`Scroll ${title} left`}
-                            >
-                                <ChevronLeft size={16} />
-                            </button>
-                            <button
-                                type="button"
-                                className="glass forecast-icon-button"
-                                onClick={() => scrollTrack(1)}
-                                aria-label={`Scroll ${title} right`}
-                            >
-                                <ChevronRight size={16} />
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            )}
+            {header}
 
             <div className="forecast-row-body">
-                <div
-                    ref={trackRef}
-                    className="forecast-row-track hide-scrollbar"
-                >
-                    {isReorderable ? (
-                        <Reorder.Group axis="x" values={slides} onReorder={onReorder} className="forecast-row-list">
-                            {slides.map(slide => (
-                                <SlideCard key={slide.id} slide={slide} isReorderable={true} onEdit={onEdit} onDelete={onDelete} />
-                            ))}
-                        </Reorder.Group>
-                    ) : (
-                        <div className="forecast-row-list">
-                            {slides.map(slide => (
-                                <div key={slide.id}>
-                                    <SlideCard slide={slide} isReorderable={false} />
-                                </div>
-                            ))}
-                        </div>
-                    )}
-                </div>
+                {isReorderable ? (
+                    <DndContext
+                        sensors={sensors}
+                        collisionDetection={closestCenter}
+                        // Lock movement to the horizontal axis and keep it inside the scroll track.
+                        modifiers={[restrictToHorizontalAxis, restrictToFirstScrollableAncestor]}
+                        onDragEnd={handleDragEnd}
+                    >
+                        <SortableContext items={slides.map((s) => s.id)} strategy={horizontalListSortingStrategy}>
+                            <div ref={trackRef} className="forecast-row-track forecast-row-list hide-scrollbar">
+                                {slides.map((slide) => (
+                                    <SortableSlideCard key={slide.id} slide={slide} onEdit={onEdit} onDelete={onDelete} />
+                                ))}
+                            </div>
+                        </SortableContext>
+                    </DndContext>
+                ) : (
+                    <div ref={trackRef} className="forecast-row-track forecast-row-list hide-scrollbar">
+                        {slides.map((slide) => (
+                            <div key={slide.id} className="forecast-card card-container">
+                                <SlideCardBody slide={slide} />
+                            </div>
+                        ))}
+                    </div>
+                )}
             </div>
-
-            <style>{`
-                .card-container:hover .card-overlay { opacity: 1; }
-                .card-container:hover .action-buttons { opacity: 1; transform: translateY(0); }
-            `}</style>
         </section>
     );
 };
 
-const SlideCard = ({ slide, isReorderable, onEdit, onDelete }) => {
-    const Component = isReorderable ? Reorder.Item : motion.div;
-    const icon = slide.type === 'code'
-        ? <Code size={34} strokeWidth={1.5} />
-        : slide.type === 'video'
-            ? <Video size={34} strokeWidth={1.5} />
-            : slide.type === 'link'
-                ? <Link2 size={34} strokeWidth={1.5} />
-            : slide.type === 'text'
-                ? <FileText size={34} strokeWidth={1.5} />
-                : <ImageIcon size={34} strokeWidth={1.5} />;
+const SortableSlideCard = ({ slide, onEdit, onDelete }) => {
+    const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: slide.id });
+    const downPos = useRef({ x: 0, y: 0 });
+
+    const style = {
+        transform: CSS.Transform.toString(transform),
+        transition,
+        zIndex: isDragging ? 30 : undefined,
+        boxShadow: isDragging ? '0 6px 18px rgba(20, 20, 30, 0.16)' : undefined,
+        cursor: isDragging ? 'grabbing' : 'grab',
+    };
+
+    // Distinguish a real drag from a click so dropping a card never opens the editor.
+    const handlePointerDown = (event) => {
+        downPos.current = { x: event.clientX, y: event.clientY };
+        listeners?.onPointerDown?.(event);
+    };
+
+    const handleClick = (event) => {
+        const moved = Math.hypot(event.clientX - downPos.current.x, event.clientY - downPos.current.y);
+        if (moved < 6 && onEdit) onEdit(slide);
+    };
 
     return (
-        <Component
-            value={slide}
-            whileHover={{ y: -8, scale: 1.01, transition: { duration: 0.3 } }}
+        <div
+            ref={setNodeRef}
+            style={style}
             className="forecast-card card-container"
-            onClick={() => { if (onEdit) onEdit(slide); }}
+            {...attributes}
+            {...listeners}
+            onPointerDown={handlePointerDown}
+            onClick={handleClick}
         >
-            <div className="forecast-card-body">
-                {slide.type === 'code' ? (
-                    <div className="forecast-card-placeholder forecast-card-code">
-                        {icon}
-                    </div>
-                ) : slide.type === 'video' ? (
-                    <div className="forecast-card-placeholder forecast-card-video">
-                        {icon}
-                    </div>
-                ) : slide.type === 'text' ? (
-                    <div className="forecast-card-placeholder forecast-card-text">
-                        {icon}
-                        <h3>{slide.title}</h3>
-                        <p>Normal Type</p>
-                    </div>
-                ) : slide.type === 'link' ? (
-                    <div className="forecast-card-placeholder forecast-card-link">
-                        {icon}
-                        <h3>{slide.title}</h3>
-                        <p>{slide.linkText || 'Open link'}</p>
-                    </div>
-                ) : (
-                    <img
-                        src={slide.image}
-                        alt={slide.title}
-                        className="forecast-card-image"
-                    />
-                )}
+            <SlideCardBody slide={slide} onEdit={onEdit} onDelete={onDelete} reorderable />
+        </div>
+    );
+};
 
-                <div className="card-overlay">
+const SlideCardBody = ({ slide, onEdit, onDelete, reorderable }) => {
+    const icon = iconFor(slide.type);
+
+    return (
+        <div className="forecast-card-body">
+            {slide.type === 'code' ? (
+                <div className="forecast-card-placeholder forecast-card-code">{icon}</div>
+            ) : slide.type === 'video' ? (
+                <div className="forecast-card-placeholder forecast-card-video">{icon}</div>
+            ) : slide.type === 'text' ? (
+                <div className="forecast-card-placeholder forecast-card-text">
+                    {icon}
                     <h3>{slide.title}</h3>
-                    <div className="card-type">
-                        <ImageIcon size={10} />
-                        {slide.type || 'Image'} Type
-                    </div>
+                    <p>Text slide</p>
                 </div>
+            ) : slide.type === 'link' ? (
+                <div className="forecast-card-placeholder forecast-card-link">
+                    {icon}
+                    <h3>{slide.title}</h3>
+                    <p>{slide.linkText || 'Open link'}</p>
+                </div>
+            ) : (
+                <img src={slide.image} alt={slide.title} className="forecast-card-image" />
+            )}
 
-                {isReorderable && (
-                    <div className="action-buttons">
-                        <button
-                            onClick={(e) => { e.stopPropagation(); onEdit(slide); }}
-                            className="glass forecast-icon-button"
-                        >
-                            <Edit2 size={14} />
-                        </button>
-                        {onDelete && (
-                            <button
-                                onClick={(e) => { e.stopPropagation(); onDelete(slide.id); }}
-                                className="glass forecast-icon-button forecast-icon-button-danger"
-                            >
-                                <Trash2 size={14} />
-                            </button>
-                        )}
-                    </div>
-                )}
+            <div className="card-overlay">
+                <h3>{slide.title}</h3>
+                <div className="card-type">
+                    <ImageIcon size={10} />
+                    {slide.type || 'image'} slide
+                </div>
             </div>
-        </Component>
+
+            {reorderable && (
+                <div className="action-buttons">
+                    <button
+                        type="button"
+                        onPointerDown={(e) => e.stopPropagation()}
+                        onClick={(e) => { e.stopPropagation(); onEdit(slide); }}
+                        className="glass forecast-icon-button"
+                        aria-label="Edit slide"
+                    >
+                        <Edit2 size={14} />
+                    </button>
+                    {onDelete && (
+                        <button
+                            type="button"
+                            onPointerDown={(e) => e.stopPropagation()}
+                            onClick={(e) => { e.stopPropagation(); onDelete(slide.id); }}
+                            className="glass forecast-icon-button forecast-icon-button-danger"
+                            aria-label="Delete slide"
+                        >
+                            <Trash2 size={14} />
+                        </button>
+                    )}
+                </div>
+            )}
+        </div>
     );
 };
 

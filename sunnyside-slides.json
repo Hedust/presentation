@@ -1,0 +1,62 @@
+[
+  {
+    "id": 1781185722518,
+    "title": "Pathfinders",
+    "description": "Team Members\nNiki, Viktor, Ádám, Szabi",
+    "image": "",
+    "type": "text",
+    "code": "",
+    "linkText": "Open link",
+    "href": ""
+  },
+  {
+    "id": 1781185772126,
+    "title": "Teamwork",
+    "description": "-Good teamwork, project completed\n-Clear communication\n-Active participations",
+    "image": "",
+    "type": "text",
+    "code": "",
+    "linkText": "Open link",
+    "href": ""
+  },
+  {
+    "id": 1781185804109,
+    "title": "Challanges",
+    "description": "-Initial progress was slow due to our lack of Java experience.\n-We used more AI than we wanted\n-We overplanned the storyline and had to scale it back mid-week\n-We left JUnit tests too late — added a few on Thursday and all tests passed.",
+    "image": "",
+    "type": "text",
+    "code": "",
+    "linkText": "Open link",
+    "href": ""
+  },
+  {
+    "id": 1781185844273,
+    "title": "Tasks",
+    "description": "-Create a simple story with a main character, starting point, and clear goal.\n-Build areas with descriptions, actions, and connected locations.\n-Store player data: name, current area, and collected items.\n-Add game logic for movement, win/lose conditions, and help commands.",
+    "image": "",
+    "type": "text",
+    "code": "",
+    "linkText": "Open link",
+    "href": ""
+  },
+  {
+    "id": 1781185856803,
+    "title": "Game Preview",
+    "description": "",
+    "image": "",
+    "type": "text",
+    "code": "",
+    "linkText": "Open link",
+    "href": ""
+  },
+  {
+    "id": 1781185895982,
+    "title": "Thank you for your attention!",
+    "description": "If you have any question you can ask now.",
+    "image": "",
+    "type": "text",
+    "code": "",
+    "linkText": "Open link",
+    "href": ""
+  }
+]

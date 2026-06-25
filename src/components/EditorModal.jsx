@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { X, Check, CloudSun } from 'lucide-react';
+import { X, Check, LayoutTemplate } from 'lucide-react';
 import { motion as Motion } from 'framer-motion';
 
 const getInitialFormData = (initialData) => ({
@@ -40,33 +40,33 @@ const EditorModal = ({ onClose, onSave, initialData }) => {
                 </button>
 
                 <div className="modal-header">
-                    <div className="glass modal-mark">
-                        <CloudSun size={22} />
+                    <div className="modal-mark">
+                        <LayoutTemplate size={22} />
                     </div>
                     <div>
-                        <p className="eyebrow">SunnySide Studio</p>
-                        <h2 className="modal-title">{initialData ? 'Update Slide' : 'New Slide'}</h2>
+                        <p className="eyebrow">Slide Editor</p>
+                        <h2 className="modal-title">{initialData ? 'Edit Slide' : 'New Slide'}</h2>
                     </div>
                 </div>
 
                 <form onSubmit={handleSubmit} className="editor-form">
                     <div className="editor-grid">
                         <div>
-                            <label className="form-label">Atmosphere Type</label>
+                            <label className="form-label">Slide Type</label>
                             <select
                                 value={formData.type}
                                 onChange={e => setFormData({ ...formData, type: e.target.value })}
                                 className="weather-input"
                             >
-                                <option value="image">Image View</option>
-                                <option value="video">Ambient Video</option>
-                                <option value="code">Technical Spec</option>
-                                <option value="text">Atmospheric Text</option>
-                                <option value="link">Clickable Link</option>
+                                <option value="image">Image</option>
+                                <option value="video">Video</option>
+                                <option value="code">Code</option>
+                                <option value="text">Text</option>
+                                <option value="link">Link</option>
                             </select>
                         </div>
                         <div>
-                            <label className="form-label">Headline</label>
+                            <label className="form-label">Title</label>
                             <input
                                 type="text"
                                 value={formData.title}
@@ -78,19 +78,19 @@ const EditorModal = ({ onClose, onSave, initialData }) => {
                     </div>
 
                     <div>
-                        <label className="form-label">Composition</label>
+                        <label className="form-label">Description</label>
                         <textarea
                             value={formData.description}
                             onChange={e => setFormData({ ...formData, description: e.target.value })}
                             className="weather-input weather-textarea"
-                            placeholder="Describe the atmosphere..."
+                            placeholder="Add supporting text for this slide..."
                         />
                     </div>
 
                     {(formData.type === 'image' || formData.type === 'video') && (
                         <div>
                             <label className="form-label">
-                                {formData.type === 'image' ? 'Image Source' : 'Video Source (mp4)'}
+                                {formData.type === 'image' ? 'Image URL' : 'Video URL (mp4)'}
                             </label>
                             <input
                                 type="text"
@@ -104,7 +104,7 @@ const EditorModal = ({ onClose, onSave, initialData }) => {
 
                     {formData.type === 'code' && (
                         <div>
-                            <label className="form-label">Technical Specs (JSON/JS)</label>
+                            <label className="form-label">Code (JS / JSON)</label>
                             <textarea
                                 value={formData.code}
                                 onChange={e => setFormData({ ...formData, code: e.target.value })}
@@ -117,17 +117,17 @@ const EditorModal = ({ onClose, onSave, initialData }) => {
                     {formData.type === 'link' && (
                         <div className="editor-grid">
                             <div>
-                                <label className="form-label">Link Text</label>
+                                <label className="form-label">Button Label</label>
                                 <input
                                     type="text"
                                     value={formData.linkText}
                                     onChange={e => setFormData({ ...formData, linkText: e.target.value })}
                                     className="weather-input"
-                                    placeholder="Open project board"
+                                    placeholder="Open link"
                                 />
                             </div>
                             <div>
-                                <label className="form-label">Link URL</label>
+                                <label className="form-label">Destination URL</label>
                                 <input
                                     type="url"
                                     value={formData.href}
@@ -144,7 +144,7 @@ const EditorModal = ({ onClose, onSave, initialData }) => {
                         className="btn btn-primary"
                         style={{ width: '100%', padding: '1.2rem', fontSize: '1rem', marginTop: '0.5rem' }}
                     >
-                        {initialData ? 'Update Changes' : 'Create Slide'} <Check size={20} />
+                        {initialData ? 'Save Changes' : 'Add Slide'} <Check size={20} />
                     </button>
                 </form>
             </Motion.div>

@@ -7,9 +7,9 @@ import PresentationMode from './components/PresentationMode'
 
 const defaultSlide = {
   id: 1,
-  title: "Welcome to SunnySide",
-  description: "A bright and beautiful presentation experience.",
-  image: "https://images.unsplash.com/photo-1626814026160-2237a95fc5a0?q=80&w=2070&auto=format&fit=crop",
+  title: "Build a presentation worth showing",
+  description: "A clean, modern deck builder. Add slides, arrange them, and present in full screen — ready for the boardroom in minutes.",
+  image: "https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=2069&auto=format&fit=crop",
   type: 'image'
 }
 
@@ -52,7 +52,6 @@ function App() {
 
   const [isEditorOpen, setIsEditorOpen] = useState(false)
   const [isPresenting, setIsPresenting] = useState(false)
-  const [currentSlideIndex] = useState(0)
 
   useEffect(() => {
     try {
@@ -148,7 +147,6 @@ function App() {
         <PresentationMode
           slides={slides}
           onExit={() => setIsPresenting(false)}
-          initialIndex={currentSlideIndex}
         />
       ) : (
         <>
@@ -162,8 +160,8 @@ function App() {
           <main className="app-shell">
             <Hero slide={slides[0]} onPlay={handlePresent} slideCount={slides.length} />
             <div className="content-rows">
-              <SlideRow title="My List" slides={slides} onReorder={handleReorder} onEdit={openEditor} onDelete={handleDeleteSlide} />
-              <SlideRow title="Neighbouring countries" slides={[...slides].reverse()} />
+              <SlideRow title="Your Slides" slides={slides} onReorder={handleReorder} onEdit={openEditor} onDelete={handleDeleteSlide} />
+              <SlideRow title="Presentation Preview" slides={[...slides].reverse()} />
             </div>
           </main>
 

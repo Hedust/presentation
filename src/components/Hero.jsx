@@ -1,4 +1,4 @@
-import { Play, Zap, Swords, Shield } from 'lucide-react';
+import { Play, Sparkles, Presentation, Monitor, Layers } from 'lucide-react';
 import { playTaDum } from '../utils/sound';
 import { motion as Motion } from 'framer-motion';
 
@@ -9,13 +9,13 @@ const Hero = ({ slide, onPlay, slideCount }) => {
                 <div className="hero-panel glass-opaque">
                     <div className="hero-copy">
                         <div className="hero-badge">
-                            <Zap size={14} />
-                            <span>Trainer Slide Deck</span>
+                            <Sparkles size={14} />
+                            <span>Presentation Studio</span>
                         </div>
                         <h1 className="hero-title">No slides yet</h1>
-                        <p className="hero-description">Catch your first slide to start building the deck.</p>
+                        <p className="hero-description">Your deck is empty. Create your first slide to start building a presentation.</p>
                         <div className="hero-actions">
-                            <span className="hero-chip"><Shield size={15} /> {slideCount} slides</span>
+                            <span className="hero-chip"><Layers size={15} /> {slideCount} slides</span>
                         </div>
                     </div>
                 </div>
@@ -34,8 +34,8 @@ const Hero = ({ slide, onPlay, slideCount }) => {
                 <div className="hero-orb" />
                 <div className="hero-copy">
                     <div className="hero-badge">
-                        <Zap size={14} />
-                        <span>Trainer Slide Deck</span>
+                        <Sparkles size={14} />
+                        <span>Featured Slide</span>
                     </div>
 
                     <h1 className="hero-title">{slide.title}</h1>
@@ -43,12 +43,12 @@ const Hero = ({ slide, onPlay, slideCount }) => {
 
                     <div className="hero-actions">
                         <button className="btn btn-primary" onClick={handlePlay}>
-                            <Play fill="currentColor" size={18} /> Start Battle
+                            <Play fill="currentColor" size={18} /> Start Presenting
                         </button>
                         <div className="hero-chip-list">
-                            <span className="hero-chip"><Shield size={15} /> {slideCount} slides</span>
-                            <span className="hero-chip"><Swords size={15} /> Battle mode</span>
-                            <span className="hero-chip"><Zap size={15} /> Animated</span>
+                            <span className="hero-chip"><Layers size={15} /> {slideCount} slides</span>
+                            <span className="hero-chip"><Presentation size={15} /> Full-screen mode</span>
+                            <span className="hero-chip"><Monitor size={15} /> Boardroom ready</span>
                         </div>
                     </div>
                 </div>

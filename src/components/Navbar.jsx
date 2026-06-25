@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Plus, Play, Download, Upload, Zap } from 'lucide-react';
+import { Plus, Play, Download, Upload, Layers } from 'lucide-react';
 
 const Navbar = ({ onAddSlide, onPresent, onExport, onImport, slideCount }) => {
     const [isScrolled, setIsScrolled] = useState(false);
@@ -16,31 +16,31 @@ const Navbar = ({ onAddSlide, onPresent, onExport, onImport, slideCount }) => {
         <nav className="topbar">
             <div className={`topbar-inner glass ${isScrolled ? 'topbar-inner-scrolled' : ''}`}>
                 <div className="brand-cluster">
-                    {/* Pokeball brand mark */}
+                    {/* Monogram brand mark */}
                     <div className="brand-mark" />
                     <div>
-                        <p className="eyebrow">Trainer Slide Deck</p>
-                        <h1 className="brand-title">PokéDeck</h1>
+                        <p className="eyebrow">Presentation Studio</p>
+                        <h1 className="brand-title">Studio Deck</h1>
                     </div>
                 </div>
 
                 <div className="topbar-center glass">
                     <span className="forecast-dot" />
-                    <span>{slideCount} slides collected</span>
-                    <Zap size={15} />
-                    <span>Ready to battle</span>
+                    <span>{slideCount} slides</span>
+                    <Layers size={15} />
+                    <span>Ready to present</span>
                 </div>
 
                 <div className="topbar-actions">
                     <label className="btn btn-secondary nav-input-button">
-                        <Upload size={16} /> Load
+                        <Upload size={16} /> Import
                         <input type="file" accept=".json" onChange={onImport} style={{ display: 'none' }} />
                     </label>
                     <button className="btn btn-secondary" onClick={onExport}>
-                        <Download size={16} /> Save
+                        <Download size={16} /> Export
                     </button>
                     <button className="btn btn-secondary" onClick={onAddSlide}>
-                        <Plus size={16} /> Add
+                        <Plus size={16} /> New Slide
                     </button>
                     <button className="btn btn-primary" onClick={onPresent}>
                         <Play size={16} fill="currentColor" /> Present

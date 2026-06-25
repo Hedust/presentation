@@ -2,13 +2,18 @@ import { useState, useEffect } from 'react';
 import { motion as Motion, AnimatePresence } from 'framer-motion';
 import { X, ExternalLink } from 'lucide-react';
 
-const PokeballSVG = ({ size = 150 }) => (
+const PresentMarkSVG = ({ size = 150 }) => (
     <svg width={size} height={size} viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-        <circle cx="50" cy="50" r="47" fill="white" stroke="#111" strokeWidth="5"/>
-        <path d="M3 50 A47 47 0 0 1 97 50 Z" fill="#cc0000"/>
-        <rect x="3" y="46" width="94" height="8" fill="#111"/>
-        <circle cx="50" cy="50" r="13" fill="white" stroke="#111" strokeWidth="5"/>
-        <circle cx="50" cy="50" r="6" fill="#f0f0f0"/>
+        {/* outer ring */}
+        <circle cx="50" cy="50" r="42" fill="none" stroke="#e7e4db" strokeWidth="4" />
+        {/* accent arc */}
+        <circle
+            cx="50" cy="50" r="42" fill="none"
+            stroke="#0e7c66" strokeWidth="4" strokeLinecap="round"
+            strokeDasharray="160 264" transform="rotate(-90 50 50)"
+        />
+        {/* play glyph */}
+        <path d="M42 36 L66 50 L42 64 Z" fill="#0e7c66" />
     </svg>
 );
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
@@ -39,7 +44,8 @@ const PresentationMode = ({ slides, onExit, initialIndex = 0 }) => {
 
     useEffect(() => {
         const handleKeyDown = (e) => {
-            if (e.key === 'ArrowRight' || e.key === 'Space') {
+            if (e.key === 'ArrowRight' || e.key === ' ') {
+                e.preventDefault();
                 triggerNav(currentIndex + 1);
             } else if (e.key === 'ArrowLeft') {
                 triggerNav(currentIndex - 1);
@@ -161,16 +167,16 @@ const PresentationMode = ({ slides, onExit, initialIndex = 0 }) => {
         <div className="presentation-shell">
             <div className="app presentation-background" />
 
-            {/* Pokeball wipe transition */}
+            {/* Ship's-wheel wipe transition between slides */}
             {pokeballActive && (
                 <div className="pokeball-wipe">
-                    <PokeballSVG size={150} />
+                    <PresentMarkSVG size={120} />
                 </div>
             )}
 
             <div className="presentation-topbar">
                 <div className="presentation-progress glass">
-                    <PokeballSVG size={22} />
+                    <PresentMarkSVG size={20} />
                     <span>{safeIndex + 1} / {slides.length}</span>
                 </div>
                 <button onClick={onExit} className="glass presentation-close">
