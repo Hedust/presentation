@@ -58,7 +58,7 @@ const SlideRow = ({ title, slides = [], onReorder, onEdit, onDelete }) => {
     const header = title && (
         <div className="forecast-row-header">
             <div>
-                <p className="eyebrow">collection</p>
+                <p className="eyebrow">inventory</p>
                 <h2>{title}</h2>
             </div>
             <div className="row-actions">

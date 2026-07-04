@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { X, Check, LayoutTemplate } from 'lucide-react';
+import { X, Check, Scroll } from 'lucide-react';
 import { motion as Motion } from 'framer-motion';
 
 const getInitialFormData = (initialData) => ({
@@ -41,10 +41,10 @@ const EditorModal = ({ onClose, onSave, initialData }) => {
 
                 <div className="modal-header">
                     <div className="modal-mark">
-                        <LayoutTemplate size={22} />
+                        <Scroll size={22} />
                     </div>
                     <div>
-                        <p className="eyebrow">Slide Editor</p>
+                        <p className="eyebrow">Scribe's Table</p>
                         <h2 className="modal-title">{initialData ? 'Edit Slide' : 'New Slide'}</h2>
                     </div>
                 </div>
@@ -69,6 +69,7 @@ const EditorModal = ({ onClose, onSave, initialData }) => {
                             <label className="form-label">Title</label>
                             <input
                                 type="text"
+                                required
                                 value={formData.title}
                                 onChange={e => setFormData({ ...formData, title: e.target.value })}
                                 className="weather-input"

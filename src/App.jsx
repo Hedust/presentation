@@ -7,9 +7,9 @@ import PresentationMode from './components/PresentationMode'
 
 const defaultSlide = {
   id: 1,
-  title: "Build a presentation worth showing",
-  description: "A clean, modern deck builder. Add slides, arrange them, and present in full screen — ready for the boardroom in minutes.",
-  image: "https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=2069&auto=format&fit=crop",
+  title: "Forge a deck worthy of the crypt",
+  description: "A torch-lit dungeon deck builder. Gather your slides like loot, arrange your party, and descend into full-screen presentation mode.",
+  image: "https://images.unsplash.com/photo-1585951237318-9ea5e175b891?q=80&w=2069&auto=format&fit=crop",
   type: 'image'
 }
 
@@ -23,6 +23,19 @@ const normalizeSlide = (slide, fallbackId = Date.now()) => ({
   linkText: typeof slide?.linkText === 'string' && slide.linkText.trim() ? slide.linkText : 'Open link',
   href: typeof slide?.href === 'string' ? slide.href : '',
 })
+
+// Duplicate ids break React keys and drag-and-drop, so regenerate any repeats.
+const ensureUniqueIds = (slides) => {
+  const seen = new Set();
+  return slides.map((slide, index) => {
+    let { id } = slide;
+    while (seen.has(id)) {
+      id = Date.now() + index + Math.floor(Math.random() * 100000);
+    }
+    seen.add(id);
+    return id === slide.id ? slide : { ...slide, id };
+  });
+};
 
 const getStoredSlides = () => {
   if (typeof window === 'undefined') {
@@ -40,7 +53,7 @@ const getStoredSlides = () => {
       return [defaultSlide];
     }
 
-    return parsed.map((slide, index) => normalizeSlide(slide, slide?.id ?? Date.now() + index));
+    return ensureUniqueIds(parsed.map((slide, index) => normalizeSlide(slide, slide?.id ?? Date.now() + index)));
   } catch (error) {
     console.error('Failed to parse saved slides:', error);
     return [defaultSlide];
@@ -126,7 +139,7 @@ function App() {
 
         const importedSlides = JSON.parse(fileContent);
         if (Array.isArray(importedSlides) && importedSlides.length > 0) {
-          setSlides(importedSlides.map((slide, index) => normalizeSlide(slide, slide?.id ?? Date.now() + index)));
+          setSlides(ensureUniqueIds(importedSlides.map((slide, index) => normalizeSlide(slide, slide?.id ?? Date.now() + index))));
           alert('Slides imported successfully!');
         } else {
           alert('Invalid file format. Please upload a JSON file containing a non-empty array of slides.');
@@ -160,8 +173,8 @@ function App() {
           <main className="app-shell">
             <Hero slide={slides[0]} onPlay={handlePresent} slideCount={slides.length} />
             <div className="content-rows">
-              <SlideRow title="Your Slides" slides={slides} onReorder={handleReorder} onEdit={openEditor} onDelete={handleDeleteSlide} />
-              <SlideRow title="Presentation Preview" slides={[...slides].reverse()} />
+              <SlideRow title="Quest Log" slides={slides} onReorder={handleReorder} onEdit={openEditor} onDelete={handleDeleteSlide} />
+              <SlideRow title="Dungeon Map" slides={[...slides].reverse()} />
             </div>
           </main>
 

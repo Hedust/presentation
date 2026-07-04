@@ -1,4 +1,4 @@
-import { Play, Sparkles, Presentation, Monitor, Layers } from 'lucide-react';
+import { Play, Flame, Skull, Swords, Scroll } from 'lucide-react';
 import { playTaDum } from '../utils/sound';
 import { motion as Motion } from 'framer-motion';
 
@@ -9,13 +9,13 @@ const Hero = ({ slide, onPlay, slideCount }) => {
                 <div className="hero-panel glass-opaque">
                     <div className="hero-copy">
                         <div className="hero-badge">
-                            <Sparkles size={14} />
-                            <span>Presentation Studio</span>
+                            <Flame size={14} />
+                            <span>Dungeon Deck</span>
                         </div>
-                        <h1 className="hero-title">No slides yet</h1>
-                        <p className="hero-description">Your deck is empty. Create your first slide to start building a presentation.</p>
+                        <h1 className="hero-title">The dungeon lies empty</h1>
+                        <p className="hero-description">No slides in your inventory yet. Forge your first slide to begin the crawl.</p>
                         <div className="hero-actions">
-                            <span className="hero-chip"><Layers size={15} /> {slideCount} slides</span>
+                            <span className="hero-chip"><Scroll size={15} /> {slideCount} slides</span>
                         </div>
                     </div>
                 </div>
@@ -34,8 +34,8 @@ const Hero = ({ slide, onPlay, slideCount }) => {
                 <div className="hero-orb" />
                 <div className="hero-copy">
                     <div className="hero-badge">
-                        <Sparkles size={14} />
-                        <span>Featured Slide</span>
+                        <Flame size={14} />
+                        <span>Featured Quest</span>
                     </div>
 
                     <h1 className="hero-title">{slide.title}</h1>
@@ -43,12 +43,12 @@ const Hero = ({ slide, onPlay, slideCount }) => {
 
                     <div className="hero-actions">
                         <button className="btn btn-primary" onClick={handlePlay}>
-                            <Play fill="currentColor" size={18} /> Start Presenting
+                            <Play fill="currentColor" size={18} /> Enter the Dungeon
                         </button>
                         <div className="hero-chip-list">
-                            <span className="hero-chip"><Layers size={15} /> {slideCount} slides</span>
-                            <span className="hero-chip"><Presentation size={15} /> Full-screen mode</span>
-                            <span className="hero-chip"><Monitor size={15} /> Boardroom ready</span>
+                            <span className="hero-chip"><Scroll size={15} /> {slideCount} slides</span>
+                            <span className="hero-chip"><Swords size={15} /> Full-screen crawl</span>
+                            <span className="hero-chip"><Skull size={15} /> Boss-fight ready</span>
                         </div>
                     </div>
                 </div>
@@ -70,7 +70,7 @@ const Hero = ({ slide, onPlay, slideCount }) => {
                             <div className="hero-mini-card glass">
                                 <span className="hero-mini-label">Slide type</span>
                                 <strong>{slide.type}</strong>
-                                <span>Ready to present</span>
+                                <span>Ready to delve</span>
                             </div>
                         </div>
                     </Motion.div>
