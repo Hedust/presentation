@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Plus, Play, Download, Upload, Layers } from 'lucide-react';
+import { Plus, Play, Download, Upload, Scroll } from 'lucide-react';
 
 const Navbar = ({ onAddSlide, onPresent, onExport, onImport, slideCount }) => {
     const [isScrolled, setIsScrolled] = useState(false);
@@ -19,16 +19,16 @@ const Navbar = ({ onAddSlide, onPresent, onExport, onImport, slideCount }) => {
                     {/* Monogram brand mark */}
                     <div className="brand-mark" />
                     <div>
-                        <p className="eyebrow">Presentation Studio</p>
-                        <h1 className="brand-title">Studio Deck</h1>
+                        <p className="eyebrow">Dungeon Crawler</p>
+                        <h1 className="brand-title">Dungeon Deck</h1>
                     </div>
                 </div>
 
                 <div className="topbar-center glass">
                     <span className="forecast-dot" />
                     <span>{slideCount} slides</span>
-                    <Layers size={15} />
-                    <span>Ready to present</span>
+                    <Scroll size={15} />
+                    <span>Ready to delve</span>
                 </div>
 
                 <div className="topbar-actions">

@@ -22,6 +22,8 @@ export const playTaDum = () => {
 
         osc.start();
         osc.stop(ctx.currentTime + 1.5);
+        // Release the AudioContext once playback ends — browsers cap live contexts.
+        osc.onended = () => ctx.close().catch(() => {});
     } catch (e) {
         console.error("Audio playback failed", e);
     }

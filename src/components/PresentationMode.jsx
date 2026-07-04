@@ -1,19 +1,29 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { motion as Motion, AnimatePresence } from 'framer-motion';
 import { X, ExternalLink } from 'lucide-react';
 
 const PresentMarkSVG = ({ size = 150 }) => (
     <svg width={size} height={size} viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
         {/* outer ring */}
-        <circle cx="50" cy="50" r="42" fill="none" stroke="#e7e4db" strokeWidth="4" />
+        <circle cx="50" cy="50" r="42" fill="none" stroke="#3a2f21" strokeWidth="4" />
         {/* accent arc */}
         <circle
             cx="50" cy="50" r="42" fill="none"
-            stroke="#0e7c66" strokeWidth="4" strokeLinecap="round"
+            stroke="#e08a2e" strokeWidth="4" strokeLinecap="round"
             strokeDasharray="160 264" transform="rotate(-90 50 50)"
         />
         {/* play glyph */}
-        <path d="M42 36 L66 50 L42 64 Z" fill="#0e7c66" />
+        <path d="M42 36 L66 50 L42 64 Z" fill="#e08a2e" />
+    </svg>
+);
+
+/* Torch flame emblem shown during the slide-transition flare. */
+const FlameSVG = ({ size = 140 }) => (
+    <svg width={size} height={size} viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        {/* outer flame — dark silhouette against the bright flash */}
+        <path d="M50 6 C 60 22, 76 34, 76 56 C 76 74, 64 88, 50 92 C 36 88, 24 74, 24 56 C 24 44, 30 36, 34 30 C 34 40, 38 44, 42 46 C 40 34, 44 18, 50 6 Z" fill="#5c2e08" />
+        {/* inner flame core */}
+        <path d="M50 34 C 56 44, 64 50, 64 62 C 64 72, 58 79, 50 82 C 42 79, 36 72, 36 62 C 36 54, 41 48, 44 44 C 44 50, 46 53, 49 54 C 47 47, 48 40, 50 34 Z" fill="#ffdf9e" />
     </svg>
 );
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
@@ -30,17 +40,23 @@ const clampIndex = (index, length) => {
 const PresentationMode = ({ slides, onExit, initialIndex = 0 }) => {
     const [currentIndex, setCurrentIndex] = useState(() => clampIndex(initialIndex, slides.length));
     const [pokeballActive, setPokeballActive] = useState(false);
+    const timeoutsRef = useRef([]);
 
-    const triggerNav = (newIndex) => {
+    // Clear pending wipe timers on unmount so they never call setState on a dead component.
+    useEffect(() => () => {
+        timeoutsRef.current.forEach(clearTimeout);
+    }, []);
+
+    const triggerNav = useCallback((newIndex) => {
         if (pokeballActive) return;
         const clamped = clampIndex(newIndex, slides.length);
         if (clamped === currentIndex) return;
         setPokeballActive(true);
         // Swap content at the midpoint of the animation (350ms into 700ms total)
-        setTimeout(() => setCurrentIndex(clamped), 350);
+        timeoutsRef.current.push(setTimeout(() => setCurrentIndex(clamped), 350));
         // Remove wipe overlay after animation completes
-        setTimeout(() => setPokeballActive(false), 760);
-    };
+        timeoutsRef.current.push(setTimeout(() => setPokeballActive(false), 760));
+    }, [pokeballActive, currentIndex, slides.length]);
 
     useEffect(() => {
         const handleKeyDown = (e) => {
@@ -56,7 +72,7 @@ const PresentationMode = ({ slides, onExit, initialIndex = 0 }) => {
 
         window.addEventListener('keydown', handleKeyDown);
         return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [slides.length, onExit, currentIndex, pokeballActive]);
+    }, [triggerNav, onExit, currentIndex]);
 
     const goToNext = () => triggerNav(currentIndex + 1);
     const goToPrev = () => triggerNav(currentIndex - 1);
@@ -167,10 +183,10 @@ const PresentationMode = ({ slides, onExit, initialIndex = 0 }) => {
         <div className="presentation-shell">
             <div className="app presentation-background" />
 
-            {/* Ship's-wheel wipe transition between slides */}
+            {/* Torchlight flare transition between slides */}
             {pokeballActive && (
                 <div className="pokeball-wipe">
-                    <PresentMarkSVG size={120} />
+                    <FlameSVG size={130} />
                 </div>
             )}
 
