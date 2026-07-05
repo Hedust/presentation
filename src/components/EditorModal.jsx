@@ -9,10 +9,15 @@ const getInitialFormData = (initialData) => ({
     type: initialData?.type || 'image',
     code: initialData?.code || '',
     linkText: initialData?.linkText || '',
-    href: initialData?.href || ''
+    href: initialData?.href || '',
+    notes: initialData?.notes || '',
+    command: initialData?.command || '',
+    cwd: initialData?.cwd || '',
+    appUrl: initialData?.appUrl || '',
+    terminal: initialData?.terminal === true
 });
 
-const EditorModal = ({ onClose, onSave, initialData }) => {
+const EditorModal = ({ onClose, onSave, initialData, eyebrow = 'Slide Editor' }) => {
     const [formData, setFormData] = useState(() => getInitialFormData(initialData));
 
     const handleSubmit = (e) => {
@@ -44,7 +49,7 @@ const EditorModal = ({ onClose, onSave, initialData }) => {
                         <Scroll size={22} />
                     </div>
                     <div>
-                        <p className="eyebrow">Scribe's Table</p>
+                        <p className="eyebrow">{eyebrow}</p>
                         <h2 className="modal-title">{initialData ? 'Edit Slide' : 'New Slide'}</h2>
                     </div>
                 </div>
@@ -63,6 +68,7 @@ const EditorModal = ({ onClose, onSave, initialData }) => {
                                 <option value="code">Code</option>
                                 <option value="text">Text</option>
                                 <option value="link">Link</option>
+                                <option value="command">Command (local)</option>
                             </select>
                         </div>
                         <div>
@@ -84,7 +90,17 @@ const EditorModal = ({ onClose, onSave, initialData }) => {
                             value={formData.description}
                             onChange={e => setFormData({ ...formData, description: e.target.value })}
                             className="weather-input weather-textarea"
-                            placeholder="Add supporting text for this slide..."
+                            placeholder="Add supporting text... Markdown works: **bold**, *italic*, - lists, [links](https://...)"
+                        />
+                    </div>
+
+                    <div>
+                        <label className="form-label">Presenter Notes (only you see these)</label>
+                        <textarea
+                            value={formData.notes}
+                            onChange={e => setFormData({ ...formData, notes: e.target.value })}
+                            className="weather-input weather-textarea"
+                            placeholder="Private notes — press N during the presentation to show or hide them..."
                         />
                     </div>
 
@@ -113,6 +129,60 @@ const EditorModal = ({ onClose, onSave, initialData }) => {
                                 placeholder="Code here..."
                             />
                         </div>
+                    )}
+
+                    {formData.type === 'command' && (
+                        <>
+                            <div>
+                                <label className="form-label">Command</label>
+                                <input
+                                    type="text"
+                                    value={formData.command}
+                                    onChange={e => setFormData({ ...formData, command: e.target.value })}
+                                    className="weather-input weather-codearea-input"
+                                    placeholder='e.g. start cmd /k "npm run dev"'
+                                />
+                            </div>
+                            <div>
+                                <label className="form-label">Working Directory (optional)</label>
+                                <input
+                                    type="text"
+                                    value={formData.cwd}
+                                    onChange={e => setFormData({ ...formData, cwd: e.target.value })}
+                                    className="weather-input weather-codearea-input"
+                                    placeholder="e.g. C:\Users\me\Projects\my-app"
+                                />
+                            </div>
+                            <label className="form-check">
+                                <input
+                                    type="checkbox"
+                                    checked={formData.terminal}
+                                    onChange={e => setFormData({ ...formData, terminal: e.target.checked })}
+                                />
+                                <span>
+                                    Embedded terminal — stream the program's output into the slide
+                                    (for console apps, e.g. Java). You can also type input to it.
+                                </span>
+                            </label>
+                            {!formData.terminal && (
+                                <div>
+                                    <label className="form-label">App URL (optional)</label>
+                                    <input
+                                        type="text"
+                                        value={formData.appUrl}
+                                        onChange={e => setFormData({ ...formData, appUrl: e.target.value })}
+                                        className="weather-input weather-codearea-input"
+                                        placeholder="e.g. http://localhost:3000"
+                                    />
+                                </div>
+                            )}
+                            <p className="form-hint">
+                                Runs on this machine while the deck is served with <code>npm run dev</code>.
+                                {formData.terminal
+                                    ? ' Use a direct command (e.g. java -jar app.jar or gradlew run) — not "start cmd /k", the output shows up inside the slide.'
+                                    : ' If you set an App URL, the running project is embedded right into the slide — so it stays visible even when you only share this browser tab.'}
+                            </p>
+                        </>
                     )}
 
                     {formData.type === 'link' && (

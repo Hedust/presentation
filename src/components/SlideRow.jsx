@@ -19,19 +19,19 @@ import {
     restrictToFirstScrollableAncestor,
 } from '@dnd-kit/modifiers';
 import { CSS } from '@dnd-kit/utilities';
-import { Video, Code, ImageIcon, Edit2, Trash2, ScrollText, ChevronLeft, ChevronRight, Link2 } from 'lucide-react';
+import { Video, Code, ImageIcon, Edit2, Trash2, ScrollText, ChevronLeft, ChevronRight, Link2, Terminal } from 'lucide-react';
 
-const iconFor = (type) => {
-    switch (type) {
-        case 'code': return <Code size={34} strokeWidth={1.5} />;
-        case 'video': return <Video size={34} strokeWidth={1.5} />;
-        case 'link': return <Link2 size={34} strokeWidth={1.5} />;
-        case 'text': return <ScrollText size={34} strokeWidth={1.5} />;
-        default: return <ImageIcon size={34} strokeWidth={1.5} />;
-    }
+const DEFAULT_TYPE_ICONS = {
+    image: ImageIcon,
+    video: Video,
+    code: Code,
+    text: ScrollText,
+    link: Link2,
+    command: Terminal,
 };
 
-const SlideRow = ({ title, slides = [], onReorder, onEdit, onDelete }) => {
+const SlideRow = ({ title, eyebrow = 'collection', typeIcons, slides = [], onReorder, onEdit, onDelete }) => {
+    const icons = { ...DEFAULT_TYPE_ICONS, ...typeIcons };
     const isReorderable = !!onReorder;
     const trackRef = useRef(null);
 
@@ -58,7 +58,7 @@ const SlideRow = ({ title, slides = [], onReorder, onEdit, onDelete }) => {
     const header = title && (
         <div className="forecast-row-header">
             <div>
-                <p className="eyebrow">inventory</p>
+                <p className="eyebrow">{eyebrow}</p>
                 <h2>{title}</h2>
             </div>
             <div className="row-actions">
@@ -91,7 +91,7 @@ const SlideRow = ({ title, slides = [], onReorder, onEdit, onDelete }) => {
                         <SortableContext items={slides.map((s) => s.id)} strategy={horizontalListSortingStrategy}>
                             <div ref={trackRef} className="forecast-row-track forecast-row-list hide-scrollbar">
                                 {slides.map((slide) => (
-                                    <SortableSlideCard key={slide.id} slide={slide} onEdit={onEdit} onDelete={onDelete} />
+                                    <SortableSlideCard key={slide.id} slide={slide} icons={icons} onEdit={onEdit} onDelete={onDelete} />
                                 ))}
                             </div>
                         </SortableContext>
@@ -100,7 +100,7 @@ const SlideRow = ({ title, slides = [], onReorder, onEdit, onDelete }) => {
                     <div ref={trackRef} className="forecast-row-track forecast-row-list hide-scrollbar">
                         {slides.map((slide) => (
                             <div key={slide.id} className="forecast-card card-container">
-                                <SlideCardBody slide={slide} />
+                                <SlideCardBody slide={slide} icons={icons} />
                             </div>
                         ))}
                     </div>
@@ -110,7 +110,7 @@ const SlideRow = ({ title, slides = [], onReorder, onEdit, onDelete }) => {
     );
 };
 
-const SortableSlideCard = ({ slide, onEdit, onDelete }) => {
+const SortableSlideCard = ({ slide, icons, onEdit, onDelete }) => {
     const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: slide.id });
     const downPos = useRef({ x: 0, y: 0 });
 
@@ -143,13 +143,14 @@ const SortableSlideCard = ({ slide, onEdit, onDelete }) => {
             onPointerDown={handlePointerDown}
             onClick={handleClick}
         >
-            <SlideCardBody slide={slide} onEdit={onEdit} onDelete={onDelete} reorderable />
+            <SlideCardBody slide={slide} icons={icons} onEdit={onEdit} onDelete={onDelete} reorderable />
         </div>
     );
 };
 
-const SlideCardBody = ({ slide, onEdit, onDelete, reorderable }) => {
-    const icon = iconFor(slide.type);
+const SlideCardBody = ({ slide, icons = DEFAULT_TYPE_ICONS, onEdit, onDelete, reorderable }) => {
+    const TypeIcon = icons[slide.type] ?? icons.image;
+    const icon = <TypeIcon size={34} strokeWidth={1.5} />;
 
     return (
         <div className="forecast-card-body">
@@ -169,6 +170,12 @@ const SlideCardBody = ({ slide, onEdit, onDelete, reorderable }) => {
                     <h3>{slide.title}</h3>
                     <p>{slide.linkText || 'Open link'}</p>
                 </div>
+            ) : slide.type === 'command' ? (
+                <div className="forecast-card-placeholder forecast-card-command">
+                    {icon}
+                    <h3>{slide.title}</h3>
+                    <p>Command slide</p>
+                </div>
             ) : (
                 <img src={slide.image} alt={slide.title} className="forecast-card-image" />
             )}
@@ -176,7 +183,7 @@ const SlideCardBody = ({ slide, onEdit, onDelete, reorderable }) => {
             <div className="card-overlay">
                 <h3>{slide.title}</h3>
                 <div className="card-type">
-                    <ImageIcon size={10} />
+                    <TypeIcon size={10} />
                     {slide.type || 'image'} slide
                 </div>
             </div>
