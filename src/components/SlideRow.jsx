@@ -177,7 +177,7 @@ const SlideCardBody = ({ slide, icons = DEFAULT_TYPE_ICONS, onEdit, onDelete, re
                     <p>Command slide</p>
                 </div>
             ) : (
-                <img src={slide.image} alt={slide.title} className="forecast-card-image" />
+                <img src={slide.image} alt={slide.title} className="forecast-card-image" loading="lazy" decoding="async" />
             )}
 
             <div className="card-overlay">

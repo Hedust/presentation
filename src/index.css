@@ -1294,6 +1294,12 @@ select.weather-input option { background: var(--surface); }
   background: #fff;
 }
 
+/* Mirrored native window (getDisplayMedia) — letterbox instead of stretching. */
+.present-capture-video {
+  object-fit: contain;
+  background: #000;
+}
+
 .present-app-frame-shell:fullscreen {
   padding: 0;
   border: none;

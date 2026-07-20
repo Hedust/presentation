@@ -1,10 +1,13 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo, lazy, Suspense } from 'react'
 import Navbar from './components/Navbar'
 import Hero from './components/Hero'
 import SlideRow from './components/SlideRow'
 import EditorModal from './components/EditorModal'
-import PresentationMode from './components/PresentationMode'
 import { getTheme, isValidTheme } from './themes'
+
+// Loaded only when presenting — keeps the syntax highlighter and the
+// gesture-recognition stack out of the editor view's initial bundle.
+const PresentationMode = lazy(() => import('./components/PresentationMode'))
 
 const defaultSlide = {
   id: 1,
@@ -97,6 +100,9 @@ function App() {
   const [showCameraPreview, setShowCameraPreview] = useState(() => getStoredGestureSettings().showPreview)
 
   const copy = getTheme(theme);
+
+  // Memoized so the preview row doesn't get a fresh array (and re-render) on every App render.
+  const reversedSlides = useMemo(() => [...slides].reverse(), [slides]);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -207,14 +213,16 @@ function App() {
   return (
     <div className="app">
       {isPresenting ? (
-        <PresentationMode
-          slides={slides}
-          onExit={() => setIsPresenting(false)}
-          theme={theme}
-          gesturesEnabled={gesturesEnabled}
-          onToggleGestures={() => setGesturesEnabled((on) => !on)}
-          showCameraPreview={showCameraPreview}
-        />
+        <Suspense fallback={<div className="presentation-shell"><div className="app presentation-background" /></div>}>
+          <PresentationMode
+            slides={slides}
+            onExit={() => setIsPresenting(false)}
+            theme={theme}
+            gesturesEnabled={gesturesEnabled}
+            onToggleGestures={() => setGesturesEnabled((on) => !on)}
+            showCameraPreview={showCameraPreview}
+          />
+        </Suspense>
       ) : (
         <>
           <Navbar
@@ -235,7 +243,7 @@ function App() {
             <Hero slide={slides[0]} onPlay={handlePresent} slideCount={slides.length} copy={copy} />
             <div className="content-rows">
               <SlideRow title={copy.rowSlides} eyebrow={copy.rowEyebrow} typeIcons={copy.icons.slideTypes} slides={slides} onReorder={handleReorder} onEdit={openEditor} onDelete={handleDeleteSlide} />
-              <SlideRow title={copy.rowPreview} eyebrow={copy.rowEyebrow} typeIcons={copy.icons.slideTypes} slides={[...slides].reverse()} />
+              <SlideRow title={copy.rowPreview} eyebrow={copy.rowEyebrow} typeIcons={copy.icons.slideTypes} slides={reversedSlides} />
             </div>
           </main>
 
