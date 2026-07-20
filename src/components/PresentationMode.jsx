@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { motion as Motion, AnimatePresence } from 'framer-motion';
-import { X, ExternalLink, StickyNote, Camera, PictureInPicture2, Play, LoaderCircle, CircleCheck, CircleAlert, Eye, Maximize, Minimize, Square } from 'lucide-react';
+import { X, ExternalLink, StickyNote, Camera, PictureInPicture2, Play, LoaderCircle, CircleCheck, CircleAlert, Eye, Maximize, Minimize, Square, AppWindow } from 'lucide-react';
 import { renderMarkdown } from '../utils/markdown';
 import { useHandGestures, GESTURE_NEXT, GESTURE_PREV } from '../utils/useHandGestures';
 import { getTheme } from '../themes';
@@ -52,8 +52,13 @@ const WIPE_EMBLEMS = {
     studio: StudioMarkSVG,
     space: WarpStarSVG,
 };
-import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
+// PrismLight with only the languages the deck uses — the full Prism build
+// would pull every grammar (hundreds of kB) into the bundle.
+import { PrismLight as SyntaxHighlighter } from 'react-syntax-highlighter';
+import jsGrammar from 'react-syntax-highlighter/dist/esm/languages/prism/javascript';
 import { vscDarkPlus } from 'react-syntax-highlighter/dist/esm/styles/prism';
+
+SyntaxHighlighter.registerLanguage('javascript', jsGrammar);
 
 // Console programs may emit ANSI color codes — strip them for the plain-text view.
 const ANSI_PATTERN = new RegExp(`${String.fromCharCode(27)}\\[[0-9;]*[A-Za-z]`, 'g');
@@ -138,7 +143,13 @@ const TerminalCommandSlide = ({ slide }) => {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ id: sessionRef.current }),
-        }).catch(() => {});
+        }).catch(() => {
+            // Launcher unreachable — the exit event will never arrive over the
+            // stream, so reset the UI here instead of staying stuck on Running.
+            streamRef.current?.close();
+            setRunning(false);
+            setError('Launcher unreachable — the program may still be running.');
+        });
     };
 
     const sendInput = (e) => {
@@ -218,7 +229,10 @@ const TerminalCommandSlide = ({ slide }) => {
 /* "Command" slide — launches a local command through the dev server's
    /api/run endpoint (see the command-runner plugin in vite.config.js).
    If the slide has an appUrl, the launched project is embedded into the
-   slide in an iframe, so it stays visible when only this tab is shared. */
+   slide in an iframe, so it stays visible when only this tab is shared.
+   Native apps (e.g. JavaFX) have no URL to embed — for those, "Show Window"
+   mirrors the app's OS window into the slide via getDisplayMedia, so the
+   audience sees it inside the shared tab. */
 const CommandSlide = ({ slide }) => {
     const [runState, setRunState] = useState('idle'); // idle | running | done | error
     const [message, setMessage] = useState('');
@@ -226,7 +240,38 @@ const CommandSlide = ({ slide }) => {
     const [appReady, setAppReady] = useState(false);
     const [polling, setPolling] = useState(false);
     const [isFullscreen, setIsFullscreen] = useState(false);
+    const [captureStream, setCaptureStream] = useState(null);
     const frameShellRef = useRef(null);
+    const captureVideoRef = useRef(null);
+
+    // Feed the mirrored window into the slide's video element.
+    useEffect(() => {
+        const video = captureVideoRef.current;
+        if (video && captureStream) video.srcObject = captureStream;
+    }, [captureStream]);
+
+    // Stop the tracks when mirroring ends, the slide changes, or the user
+    // stops sharing from the browser's own "stop sharing" bar.
+    useEffect(() => {
+        if (!captureStream) return undefined;
+        const [track] = captureStream.getVideoTracks();
+        const handleEnded = () => setCaptureStream(null);
+        track?.addEventListener('ended', handleEnded);
+        return () => {
+            track?.removeEventListener('ended', handleEnded);
+            captureStream.getTracks().forEach((t) => t.stop());
+        };
+    }, [captureStream]);
+
+    const startCapture = async () => {
+        try {
+            const stream = await navigator.mediaDevices.getDisplayMedia({
+                video: { displaySurface: 'window' },
+                audio: false,
+            });
+            setCaptureStream(stream);
+        } catch { /* picker dismissed — stay on the command view */ }
+    };
 
     useEffect(() => {
         const handleFsChange = () => setIsFullscreen(!!document.fullscreenElement);
@@ -294,6 +339,35 @@ const CommandSlide = ({ slide }) => {
     };
 
     const hasAppUrl = !!slide.appUrl?.trim();
+    const canCapture = !!navigator.mediaDevices?.getDisplayMedia;
+
+    // Mirrored native window — the audience sees the app inside the shared tab
+    // even though it really runs in its own OS window.
+    if (captureStream) {
+        return (
+            <div className="present-app-layout">
+                <div className="present-app-header">
+                    <h2 className="present-app-title">{slide.title}</h2>
+                    <div className="present-app-actions">
+                        <button type="button" className="glass camera-pip-button" onClick={toggleFullscreen} title="Show the mirrored window full screen">
+                            <Maximize size={13} /> Fullscreen
+                        </button>
+                        <button type="button" className="glass camera-pip-button" onClick={() => setCaptureStream(null)}>
+                            <X size={13} /> Stop mirroring
+                        </button>
+                    </div>
+                </div>
+                <div ref={frameShellRef} className="glass present-app-frame-shell">
+                    <video ref={captureVideoRef} autoPlay muted playsInline className="present-app-frame present-capture-video" />
+                    {isFullscreen && (
+                        <button type="button" className="glass camera-pip-button present-app-fs-exit" onClick={toggleFullscreen}>
+                            <Minimize size={13} /> Exit fullscreen
+                        </button>
+                    )}
+                </div>
+            </div>
+        );
+    }
 
     // Embedded app view — the audience sees the running project inside the shared tab.
     if (showApp && hasAppUrl) {
@@ -357,6 +431,16 @@ const CommandSlide = ({ slide }) => {
                             <Eye size={18} /> Show App
                         </button>
                     )}
+                    {canCapture && (
+                        <button
+                            type="button"
+                            className="btn btn-secondary present-link-button"
+                            onClick={startCapture}
+                            title="Mirror a native app window (e.g. JavaFX) into this slide — visible on a shared tab"
+                        >
+                            <AppWindow size={18} /> Show Window
+                        </button>
+                    )}
                 </div>
 
                 {polling && !appReady && (
@@ -377,6 +461,22 @@ const CommandSlide = ({ slide }) => {
     );
 };
 
+/* Presenter notes open in a separate floating window (Document
+   Picture-in-Picture when available, otherwise a small popup). A shared
+   tab or window never includes it, so the audience cannot see the notes. */
+const initNotesWindow = (win) => {
+    const doc = win.document;
+    doc.title = 'Presenter notes';
+    const style = doc.createElement('style');
+    style.textContent = `
+        body { margin: 0; padding: 14px 18px; background: #16130f; color: #f2e9d8; font-family: system-ui, sans-serif; overflow: auto; }
+        #presenter-notes-slide { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.7; margin-bottom: 8px; }
+        #presenter-notes-text { font-size: 16px; line-height: 1.5; white-space: pre-wrap; }
+    `;
+    doc.head.appendChild(style);
+    doc.body.innerHTML = '<div id="presenter-notes-slide"></div><div id="presenter-notes-text"></div>';
+};
+
 const clampIndex = (index, length) => {
     if (length <= 0) {
         return 0;
@@ -389,14 +489,66 @@ const PresentationMode = ({ slides, onExit, initialIndex = 0, theme = 'dungeon',
     const [currentIndex, setCurrentIndex] = useState(() => clampIndex(initialIndex, slides.length));
     const [pokeballActive, setPokeballActive] = useState(false);
     const [showNotes, setShowNotes] = useState(false);
+    const [notesWindowOpen, setNotesWindowOpen] = useState(false);
     const [pipActive, setPipActive] = useState(false);
     const videoRef = useRef(null);
     const timeoutsRef = useRef([]);
+    const notesWinRef = useRef(null);
 
-    // Clear pending wipe timers on unmount so they never call setState on a dead component.
+    // Clear pending wipe timers and the notes window on unmount.
     useEffect(() => () => {
         timeoutsRef.current.forEach(clearTimeout);
+        const win = notesWinRef.current;
+        if (win && !win.closed) {
+            try { win.close(); } catch { /* already gone */ }
+        }
     }, []);
+
+    const closeNotesWindow = useCallback(() => {
+        const win = notesWinRef.current;
+        notesWinRef.current = null;
+        setNotesWindowOpen(false);
+        if (win && !win.closed) {
+            try { win.close(); } catch { /* already gone */ }
+        }
+    }, []);
+
+    const toggleNotes = useCallback(async () => {
+        if (notesWinRef.current && !notesWinRef.current.closed) {
+            closeNotesWindow();
+            return;
+        }
+        if (showNotes) {
+            setShowNotes(false);
+            return;
+        }
+        let win = null;
+        if (window.documentPictureInPicture?.requestWindow) {
+            try {
+                win = await window.documentPictureInPicture.requestWindow({ width: 440, height: 280 });
+            } catch { /* denied or no user activation — fall back to a popup */ }
+        }
+        if (!win) {
+            try {
+                win = window.open('', 'presenter-notes', 'popup=yes,width=440,height=300');
+            } catch { win = null; }
+        }
+        if (win) {
+            initNotesWindow(win);
+            notesWinRef.current = win;
+            setNotesWindowOpen(true);
+            // The presenter may close the floating window directly.
+            win.addEventListener('pagehide', () => {
+                if (notesWinRef.current === win) {
+                    notesWinRef.current = null;
+                    setNotesWindowOpen(false);
+                }
+            });
+        } else {
+            // Popup blocked — last resort is the on-slide overlay (visible on a shared screen).
+            setShowNotes(true);
+        }
+    }, [showNotes, closeNotesWindow]);
 
     const triggerNav = useCallback((newIndex) => {
         if (pokeballActive) return;
@@ -425,7 +577,7 @@ const PresentationMode = ({ slides, onExit, initialIndex = 0, theme = 'dungeon',
                 if (document.fullscreenElement) return;
                 onExit();
             } else if (e.key === 'n' || e.key === 'N') {
-                setShowNotes((visible) => !visible);
+                toggleNotes();
             } else if (e.key === 'c' || e.key === 'C') {
                 onToggleGestures?.();
             }
@@ -433,7 +585,7 @@ const PresentationMode = ({ slides, onExit, initialIndex = 0, theme = 'dungeon',
 
         window.addEventListener('keydown', handleKeyDown);
         return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [triggerNav, onExit, currentIndex, onToggleGestures]);
+    }, [triggerNav, onExit, currentIndex, onToggleGestures, toggleNotes]);
 
     const goToNext = () => triggerNav(currentIndex + 1);
     const goToPrev = () => triggerNav(currentIndex - 1);
@@ -481,6 +633,16 @@ const PresentationMode = ({ slides, onExit, initialIndex = 0, theme = 'dungeon',
 
     const safeIndex = clampIndex(currentIndex, slides.length);
     const currentSlide = slides[safeIndex];
+
+    // Keep the floating notes window in sync with the current slide.
+    useEffect(() => {
+        const win = notesWinRef.current;
+        if (!notesWindowOpen || !win || win.closed) return;
+        const slideEl = win.document.getElementById('presenter-notes-slide');
+        const textEl = win.document.getElementById('presenter-notes-text');
+        if (slideEl) slideEl.textContent = `Slide ${safeIndex + 1} / ${slides.length} — ${currentSlide?.title || ''}`;
+        if (textEl) textEl.textContent = currentSlide?.notes?.trim() || 'No notes for this slide.';
+    }, [notesWindowOpen, safeIndex, slides.length, currentSlide]);
 
     if (!currentSlide) {
         return (
@@ -625,9 +787,9 @@ const PresentationMode = ({ slides, onExit, initialIndex = 0, theme = 'dungeon',
                         <Camera size={20} />
                     </button>
                     <button
-                        onClick={() => setShowNotes((visible) => !visible)}
-                        className={`glass presentation-close presentation-notes-toggle ${showNotes ? 'presentation-notes-toggle-active' : ''}`}
-                        title="Presenter notes (N)"
+                        onClick={toggleNotes}
+                        className={`glass presentation-close presentation-notes-toggle ${showNotes || notesWindowOpen ? 'presentation-notes-toggle-active' : ''}`}
+                        title="Presenter notes (N) — floating window, hidden from a shared tab"
                         aria-label="Toggle presenter notes"
                     >
                         <StickyNote size={20} />
@@ -641,7 +803,7 @@ const PresentationMode = ({ slides, onExit, initialIndex = 0, theme = 'dungeon',
             <div onClick={goToPrev} className="presentation-nav presentation-nav-prev" />
             <div onClick={goToNext} className="presentation-nav presentation-nav-next" />
 
-            {showNotes && (
+            {showNotes && !notesWindowOpen && (
                 <div className="presenter-notes glass">
                     <p className="eyebrow">Presenter notes</p>
                     <p className="presenter-notes-text">

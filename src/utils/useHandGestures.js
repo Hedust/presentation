@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { FilesetResolver, GestureRecognizer } from '@mediapipe/tasks-vision';
 
 // Pinned to the installed @mediapipe/tasks-vision version so the WASM matches the JS API.
 const WASM_URL = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.35/wasm';
@@ -107,6 +106,9 @@ export const useHandGestures = ({ enabled, videoRef, onNext, onPrev }) => {
                 videoEl.srcObject = stream;
                 await videoEl.play();
 
+                // Loaded on demand — MediaPipe is heavy, and most sessions never enable gestures.
+                const { FilesetResolver, GestureRecognizer } = await import('@mediapipe/tasks-vision');
+                if (cancelled) return;
                 const vision = await FilesetResolver.forVisionTasks(WASM_URL);
                 recognizer = await GestureRecognizer.createFromOptions(vision, {
                     baseOptions: { modelAssetPath: MODEL_URL, delegate: 'GPU' },

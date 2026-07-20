@@ -7,8 +7,18 @@ import process from 'node:process'
 // Local command launcher for "Command" slides.
 // Only exists while the deck is served by `npm run dev` / `npm run preview`
 // on this machine — a static build has no way to run local commands.
-const isLocalOrigin = (origin) =>
-  !origin || origin.startsWith('http://localhost:') || origin.startsWith('http://127.0.0.1:')
+const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]'])
+const isLocalHost = (value) => LOCAL_HOSTS.has((value || '').replace(/:\d+$/, ''))
+
+// Same-origin GETs (e.g. EventSource) send no Origin header, so a missing
+// Origin alone can't be trusted — the Host check is what blocks LAN clients
+// and DNS-rebinding pages when the dev server is exposed via --host.
+const isLocalRequest = (req) => {
+  if (!isLocalHost(req.headers.host)) return false
+  const origin = req.headers.origin
+  if (!origin) return true
+  try { return isLocalHost(new URL(origin).host) } catch { return false }
+}
 
 const readJsonBody = (req) => new Promise((resolve, reject) => {
   let body = ''
@@ -27,7 +37,7 @@ const sendJson = (res, status, payload) => {
 /* ── Fire-and-forget launcher (detached, e.g. `start cmd /k ...`) ── */
 const handleRunRequest = async (req, res) => {
   if (req.method !== 'POST') { res.statusCode = 405; return res.end() }
-  if (!isLocalOrigin(req.headers.origin)) return sendJson(res, 403, { error: 'Forbidden origin' })
+  if (!isLocalRequest(req)) return sendJson(res, 403, { error: 'Local requests only' })
 
   try {
     const { command, cwd } = await readJsonBody(req)
@@ -70,7 +80,7 @@ const killSession = (session) => {
 }
 
 const handleTermRequest = async (req, res) => {
-  if (!isLocalOrigin(req.headers.origin)) return sendJson(res, 403, { error: 'Forbidden origin' })
+  if (!isLocalRequest(req)) return sendJson(res, 403, { error: 'Local requests only' })
   const url = new URL(req.url, 'http://localhost')
 
   if (url.pathname === '/start' && req.method === 'POST') {
