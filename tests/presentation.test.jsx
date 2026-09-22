@@ -1,0 +1,53 @@
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { expect, test, vi } from 'vitest';
+import PresentationMode from '../src/components/PresentationMode';
+
+const terminal = { id: 1, title: 'Terminal', type: 'command', terminal: true, command: 'test-command' };
+const reply = (id) => ({ ok: true, json: async () => ({ ok: true, id }) });
+
+test('blocked notes popup does not expose private notes in the audience page', async () => {
+    vi.spyOn(window, 'open').mockReturnValue(null);
+    render(<PresentationMode slides={[{ id: 1, type: 'text', title: 'Public', notes: 'PRIVATE SENTENCE' }]} onExit={() => {}} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Toggle presenter notes' }));
+    await waitFor(() => expect(window.open).toHaveBeenCalled());
+    expect(screen.queryByText('PRIVATE SENTENCE')).toBeNull();
+    expect(screen.getByRole('alert').textContent).toMatch(/blocked|unavailable/i);
+});
+
+test('pending terminal start is locked and a late session is killed after leaving', async () => {
+    let resolve;
+    const fetchMock = vi.fn(() => new Promise(r => { resolve = r; }));
+    vi.stubGlobal('fetch', fetchMock);
+    vi.stubGlobal('EventSource', class { close() {} });
+    const view = render(<PresentationMode slides={[terminal]} onExit={() => {}} />);
+    const run = screen.getByRole('button', { name: 'Run', exact: true });
+    fireEvent.click(run); fireEvent.click(run);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    view.unmount();
+    fetchMock.mockResolvedValue(reply('late'));
+    await act(async () => resolve(reply('late')));
+    expect(fetchMock).toHaveBeenCalledWith('/api/term/kill', expect.objectContaining({ body: JSON.stringify({ id: 'late' }) }));
+});
+
+test('stream failure exits running state and reports loss of connection', async () => {
+    let stream;
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(reply('1')));
+    vi.stubGlobal('EventSource', class { constructor() { stream = this; } close() {} });
+    render(<PresentationMode slides={[terminal]} onExit={() => {}} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Run', exact: true }));
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Stop', exact: true })).toBeTruthy());
+    act(() => stream.onerror?.());
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Stop', exact: true })).toBeNull());
+    expect(screen.getByText(/connection|disconnected/i)).toBeTruthy();
+});
+
+test('instant transition changes the slide without animation timers', () => {
+    const {container}=render(<PresentationMode transitionMode="instant" slides={[
+        {id:1,type:'text',title:'First',description:'First content'},
+        {id:2,type:'text',title:'Second',description:'Second content'},
+    ]} onExit={()=>{}} />);
+    fireEvent.keyDown(window,{key:'ArrowRight'});
+    expect(screen.getByRole('heading',{name:'Second'})).toBeTruthy();
+    expect(container.querySelector('.pokeball-wipe')).toBeNull();
+    expect(container.querySelector('.present-text-layout > div').style.opacity).toBe('1');
+});

@@ -1,8 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 
-// Pinned to the installed @mediapipe/tasks-vision version so the WASM matches the JS API.
-const WASM_URL = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.35/wasm';
-const MODEL_URL = 'https://storage.googleapis.com/mediapipe-models/gesture_recognizer/gesture_recognizer/float16/1/gesture_recognizer.task';
+import { createGestureEngine } from './gestureEngine';
 
 export const GESTURE_NEXT = 'Open_Palm';
 export const GESTURE_PREV = 'Closed_Fist';
@@ -38,6 +36,7 @@ export const useHandGestures = ({ enabled, videoRef, onNext, onPrev }) => {
         }
 
         let cancelled = false;
+        const abort = new AbortController();
         let stream = null;
         let videoEl = null;
         let recognizer = null;
@@ -47,16 +46,30 @@ export const useHandGestures = ({ enabled, videoRef, onNext, onPrev }) => {
         let candidateFrames = 0;
         let armed = true;
         let lastTrigger = 0;
+        let lastVideoTime = -1;
 
-        const loop = () => {
+        const release = () => {
+            cancelAnimationFrame(rafId);
+            abort.abort();
+            recognizer?.close();
+            recognizer = null;
+            // A late completion from an old effect must not detach a newer camera.
+            if (stream && videoEl?.srcObject === stream) videoEl.srcObject = null;
+            stream?.getTracks().forEach((track) => track.stop());
+            stream = null;
+        };
+
+        const loop = async () => {
             if (cancelled) return;
             const video = videoRef.current;
             const now = performance.now();
 
-            if (recognizer && video && video.readyState >= 2 && now - lastDetect >= DETECT_INTERVAL_MS) {
+            if (recognizer && video && video.readyState >= 2 && video.currentTime !== lastVideoTime && now - lastDetect >= DETECT_INTERVAL_MS) {
                 lastDetect = now;
+                lastVideoTime = video.currentTime;
                 try {
-                    const result = recognizer.recognizeForVideo(video, now);
+                    const result = await recognizer.recognize(video, now);
+                    if (cancelled) return;
                     const top = result.gestures?.[0]?.[0];
                     const name = top && top.score >= MIN_SCORE ? top.categoryName : null;
 
@@ -82,11 +95,16 @@ export const useHandGestures = ({ enabled, videoRef, onNext, onPrev }) => {
                         else handlersRef.current.onPrev();
                     }
                 } catch (err) {
+                    if (cancelled) return;
+                    release();
+                    setStatus('error');
+                    setActiveGesture(null);
                     console.error('Gesture recognition failed:', err);
+                    return;
                 }
             }
 
-            rafId = requestAnimationFrame(loop);
+            if (!cancelled) rafId = requestAnimationFrame(loop);
         };
 
         const start = async () => {
@@ -97,7 +115,7 @@ export const useHandGestures = ({ enabled, videoRef, onNext, onPrev }) => {
                     audio: false,
                 });
                 if (cancelled) {
-                    stream.getTracks().forEach((track) => track.stop());
+                    release();
                     return;
                 }
 
@@ -105,23 +123,19 @@ export const useHandGestures = ({ enabled, videoRef, onNext, onPrev }) => {
                 if (!videoEl) throw new Error('Camera preview element missing');
                 videoEl.srcObject = stream;
                 await videoEl.play();
+                if (cancelled) return;
 
-                // Loaded on demand — MediaPipe is heavy, and most sessions never enable gestures.
-                const { FilesetResolver, GestureRecognizer } = await import('@mediapipe/tasks-vision');
-                if (cancelled) return;
-                const vision = await FilesetResolver.forVisionTasks(WASM_URL);
-                recognizer = await GestureRecognizer.createFromOptions(vision, {
-                    baseOptions: { modelAssetPath: MODEL_URL, delegate: 'GPU' },
-                    runningMode: 'VIDEO',
-                    numHands: 1,
-                });
-                if (cancelled) return;
+                recognizer = await createGestureEngine(abort.signal);
+                if (cancelled) { release(); return; }
 
                 setStatus('active');
-                rafId = requestAnimationFrame(loop);
+                if (!cancelled) rafId = requestAnimationFrame(loop);
             } catch (err) {
-                console.error('Failed to start hand tracking:', err);
-                if (!cancelled) setStatus('error');
+                release();
+                if (!cancelled) {
+                    console.error('Failed to start hand tracking:', err);
+                    setStatus('error');
+                }
             }
         };
 
@@ -129,10 +143,7 @@ export const useHandGestures = ({ enabled, videoRef, onNext, onPrev }) => {
 
         return () => {
             cancelled = true;
-            cancelAnimationFrame(rafId);
-            recognizer?.close();
-            stream?.getTracks().forEach((track) => track.stop());
-            if (videoEl) videoEl.srcObject = null;
+            release();
         };
     }, [enabled, videoRef]);
 

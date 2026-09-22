@@ -6,6 +6,11 @@
    Aesthetic: old-school dungeon crawler / tabletop RPG.
    ════════════════════════════════════════════════════════════ */
 
+.deck-save-status { margin: 0 0 1rem; color: var(--muted); font-size: 0.9rem; }
+.deck-save-status[role="alert"] { color: #ffb4a8; }
+[data-theme="studio"] .deck-save-status[role="alert"] { color: #a51d20; }
+.deck-import-status { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; padding: 1rem; margin-bottom: 1rem; }
+
 :root {
   /* Neutral system — dark stone, not flat black */
   --paper: #14100c;
@@ -1336,7 +1341,7 @@ select.weather-input option { background: var(--surface); }
   font-family: var(--font-mono);
   font-size: 0.95rem;
   line-height: 1.5;
-  color: var(--ink-soft);
+  color: #e4e4e7;
   white-space: pre-wrap;
   word-break: break-word;
 }
@@ -1352,7 +1357,7 @@ select.weather-input option { background: var(--surface); }
 
 .present-term-prompt {
   font-family: var(--font-mono);
-  color: var(--accent-bright);
+  color: #8fd9bd;
 }
 
 .present-term-input {
@@ -1362,10 +1367,10 @@ select.weather-input option { background: var(--surface); }
   outline: none;
   font-family: var(--font-mono);
   font-size: 0.95rem;
-  color: var(--ink);
+  color: #f4f4f5;
 }
 
-.present-term-input::placeholder { color: var(--muted); }
+.present-term-input::placeholder { color: #a1a1aa; }
 .present-term-input:disabled { opacity: 0.5; }
 
 .present-term-shell:fullscreen {

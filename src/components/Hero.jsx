@@ -1,6 +1,7 @@
+import { memo } from 'react';
 import { Play } from 'lucide-react';
 import { playTaDum } from '../utils/sound';
-import { renderMarkdown } from '../utils/markdown';
+import Markdown from './Markdown';
 import { motion as Motion } from 'framer-motion';
 
 const Hero = ({ slide, onPlay, slideCount, copy }) => {
@@ -42,10 +43,7 @@ const Hero = ({ slide, onPlay, slideCount, copy }) => {
                     </div>
 
                     <h1 className="hero-title">{slide.title}</h1>
-                    <div
-                        className="hero-description markdown-body"
-                        dangerouslySetInnerHTML={{ __html: renderMarkdown(slide.description) }}
-                    />
+                    <Markdown className="hero-description markdown-body" text={slide.description} />
 
                     <div className="hero-actions">
                         <button className="btn btn-primary" onClick={handlePlay}>
@@ -86,4 +84,4 @@ const Hero = ({ slide, onPlay, slideCount, copy }) => {
     );
 };
 
-export default Hero;
+export default memo(Hero);
