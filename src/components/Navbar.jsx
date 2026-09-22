@@ -6,6 +6,7 @@ const Navbar = ({
     onAddSlide, onPresent, onExport, onImport, slideCount,
     theme, onThemeChange, copy,
     gesturesEnabled, onGesturesToggle, showCameraPreview, onPreviewToggle,
+    transitionMode, onTransitionChange,
 }) => {
     const [isScrolled, setIsScrolled] = useState(false);
     const SlidesIcon = copy.icons.slides;
@@ -38,6 +39,14 @@ const Navbar = ({
                 </div>
 
                 <div className="topbar-actions">
+                    <label className="btn btn-secondary theme-select-wrap">
+                        Transition
+                        <select className="theme-select" aria-label="Slide transition" value={transitionMode} onChange={e => onTransitionChange(e.target.value)}>
+                            <option value="classic">Classic</option>
+                            <option value="quick">Quick</option>
+                            <option value="instant">Instant</option>
+                        </select>
+                    </label>
                     <button
                         className={`btn btn-secondary ${gesturesEnabled ? 'btn-toggled' : ''}`}
                         onClick={onGesturesToggle}

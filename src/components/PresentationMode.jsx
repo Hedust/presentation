@@ -1,9 +1,11 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
-import { motion as Motion, AnimatePresence } from 'framer-motion';
+import { memo, useState, useEffect, useRef, useCallback } from 'react';
+import { motion as Motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { X, ExternalLink, StickyNote, Camera, PictureInPicture2, Play, LoaderCircle, CircleCheck, CircleAlert, Eye, Maximize, Minimize, Square, AppWindow } from 'lucide-react';
-import { renderMarkdown } from '../utils/markdown';
+import Markdown from './Markdown';
+import { waitForApp } from '../utils/waitForApp';
 import { useHandGestures, GESTURE_NEXT, GESTURE_PREV } from '../utils/useHandGestures';
 import { getTheme } from '../themes';
+import { useTerminalSession } from '../utils/useTerminalSession';
 
 const PresentMarkSVG = ({ size = 150 }) => (
     <svg width={size} height={size} viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
@@ -60,22 +62,12 @@ import { vscDarkPlus } from 'react-syntax-highlighter/dist/esm/styles/prism';
 
 SyntaxHighlighter.registerLanguage('javascript', jsGrammar);
 
-// Console programs may emit ANSI color codes — strip them for the plain-text view.
-const ANSI_PATTERN = new RegExp(`${String.fromCharCode(27)}\\[[0-9;]*[A-Za-z]`, 'g');
-const stripAnsi = (text) => text.replace(ANSI_PATTERN, '');
-
 /* Embedded terminal slide — runs a console program (e.g. a Java project)
    through /api/term/*, streams its output into the slide via SSE, and
    forwards typed input to the program's stdin. */
 const TerminalCommandSlide = ({ slide }) => {
-    const [running, setRunning] = useState(false);
-    const [output, setOutput] = useState('');
-    const [exitCode, setExitCode] = useState(null);
-    const [error, setError] = useState('');
-    const [inputValue, setInputValue] = useState('');
+    const { running, starting, output, exitCode, error, inputValue, setInputValue, start, stop, sendInput } = useTerminalSession(slide);
     const [isFullscreen, setIsFullscreen] = useState(false);
-    const sessionRef = useRef(null);
-    const streamRef = useRef(null);
     const outputRef = useRef(null);
     const shellRef = useRef(null);
 
@@ -90,81 +82,6 @@ const TerminalCommandSlide = ({ slide }) => {
         const el = outputRef.current;
         if (el) el.scrollTop = el.scrollHeight;
     }, [output]);
-
-    // Leaving the slide stops the stream and the program.
-    useEffect(() => () => {
-        streamRef.current?.close();
-        if (sessionRef.current) {
-            fetch('/api/term/kill', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ id: sessionRef.current }),
-            }).catch(() => {});
-        }
-    }, []);
-
-    const start = async () => {
-        setOutput('');
-        setExitCode(null);
-        setError('');
-        try {
-            const res = await fetch('/api/term/start', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ command: slide.command, cwd: slide.cwd || undefined }),
-            });
-            const data = await res.json().catch(() => ({}));
-            if (!res.ok || !data.ok) {
-                setError(data.error || `Launcher returned ${res.status}`);
-                return;
-            }
-            sessionRef.current = data.id;
-            const stream = new EventSource(`/api/term/stream?id=${data.id}`);
-            stream.onmessage = (event) => {
-                const msg = JSON.parse(event.data);
-                if (msg.type === 'out') {
-                    setOutput((prev) => (prev + stripAnsi(msg.data)).slice(-40000));
-                } else if (msg.type === 'exit') {
-                    setExitCode(msg.code);
-                    setRunning(false);
-                    stream.close();
-                }
-            };
-            streamRef.current = stream;
-            setRunning(true);
-        } catch {
-            setError('Launcher unreachable — the deck must run via `npm run dev` on this machine.');
-        }
-    };
-
-    const stop = () => {
-        if (!sessionRef.current) return;
-        fetch('/api/term/kill', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ id: sessionRef.current }),
-        }).catch(() => {
-            // Launcher unreachable — the exit event will never arrive over the
-            // stream, so reset the UI here instead of staying stuck on Running.
-            streamRef.current?.close();
-            setRunning(false);
-            setError('Launcher unreachable — the program may still be running.');
-        });
-    };
-
-    const sendInput = (e) => {
-        e.preventDefault();
-        if (!sessionRef.current || !running) return;
-        const line = inputValue;
-        setInputValue('');
-        // Piped stdin is not echoed by the child process, so echo locally.
-        setOutput((prev) => `${prev}${line}\n`);
-        fetch('/api/term/input', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ id: sessionRef.current, data: line }),
-        }).catch(() => {});
-    };
 
     const toggleFullscreen = () => {
         if (document.fullscreenElement) {
@@ -184,8 +101,8 @@ const TerminalCommandSlide = ({ slide }) => {
                             <Square size={13} /> Stop
                         </button>
                     ) : (
-                        <button type="button" className="glass camera-pip-button" onClick={start} disabled={!slide.command?.trim()}>
-                            <Play size={13} /> Run
+                        <button type="button" className="glass camera-pip-button" onClick={start} disabled={starting || !slide.command?.trim()}>
+                            <Play size={13} /> {starting ? 'Starting…' : 'Run'}
                         </button>
                     )}
                     <button type="button" className="glass camera-pip-button" onClick={toggleFullscreen} title="Show the terminal full screen">
@@ -233,7 +150,7 @@ const TerminalCommandSlide = ({ slide }) => {
    Native apps (e.g. JavaFX) have no URL to embed — for those, "Show Window"
    mirrors the app's OS window into the slide via getDisplayMedia, so the
    audience sees it inside the shared tab. */
-const CommandSlide = ({ slide }) => {
+const CommandSlide = ({ slide, instant = false, quick = false }) => {
     const [runState, setRunState] = useState('idle'); // idle | running | done | error
     const [message, setMessage] = useState('');
     const [showApp, setShowApp] = useState(false);
@@ -291,26 +208,10 @@ const CommandSlide = ({ slide }) => {
     useEffect(() => {
         if (!polling || appReady || !slide.appUrl?.trim()) return undefined;
 
-        let cancelled = false;
-        const check = async () => {
-            try {
-                // no-cors: an opaque response still means the server answered.
-                await fetch(slide.appUrl, { mode: 'no-cors', cache: 'no-store' });
-                if (!cancelled) {
-                    setAppReady(true);
-                    setShowApp(true);
-                    setPolling(false);
-                }
-            } catch {
-                /* not up yet — keep polling */
-            }
-        };
-        check();
-        const timer = setInterval(check, 1000);
-        return () => {
-            cancelled = true;
-            clearInterval(timer);
-        };
+        return waitForApp(slide.appUrl, {
+            onReady: () => { setAppReady(true); setShowApp(true); setPolling(false); },
+            onError: (error) => { setMessage(error); setRunState('error'); setPolling(false); },
+        });
     }, [polling, appReady, slide.appUrl]);
 
     const runCommand = async () => {
@@ -401,13 +302,10 @@ const CommandSlide = ({ slide }) => {
 
     return (
         <div className="present-text-layout">
-            <Motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8 }} className="present-command-layout">
+            <Motion.div initial={instant ? false : { opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: instant ? 0 : quick ? 0.12 : 0.8 }} className="present-command-layout">
                 <h1 className="present-title">{slide.title}</h1>
                 {slide.description?.trim() ? (
-                    <div
-                        className="present-description present-description-centered markdown-body"
-                        dangerouslySetInnerHTML={{ __html: renderMarkdown(slide.description) }}
-                    />
+                    <Markdown className="present-description present-description-centered markdown-body" text={slide.description} />
                 ) : null}
 
                 <div className="present-command-buttons">
@@ -485,18 +383,118 @@ const clampIndex = (index, length) => {
     return Math.min(Math.max(index, 0), length - 1);
 };
 
-const PresentationMode = ({ slides, onExit, initialIndex = 0, theme = 'dungeon', gesturesEnabled = false, onToggleGestures, showCameraPreview = true }) => {
+const SlideContent = memo(function SlideContent({ currentSlide, instant, quick }) {
+        if (currentSlide.type === 'code') {
+            return (
+                <div className="present-code-layout">
+                    <h1 className="present-title">{currentSlide.title}</h1>
+                    <div className="glass present-code-panel">
+                        <SyntaxHighlighter language="javascript" style={vscDarkPlus} showLineNumbers={true} customStyle={{ background: 'transparent', margin: 0, fontSize: '1.1rem' }}>
+                            {currentSlide.code || '// No code provided'}
+                        </SyntaxHighlighter>
+                    </div>
+                </div>
+            );
+        }
+
+        if (currentSlide.type === 'command') {
+            return currentSlide.terminal
+                ? <TerminalCommandSlide key={currentSlide.id} slide={currentSlide} />
+                : <CommandSlide key={currentSlide.id} slide={currentSlide} instant={instant} quick={quick} />;
+        }
+
+        if (currentSlide.type === 'text') {
+            return (
+                <div className="present-text-layout">
+                    <Motion.div initial={instant ? false : { opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: instant ? 0 : quick ? 0.12 : 0.8 }}>
+                        <h1 className="present-title">{currentSlide.title}</h1>
+                        <Markdown className="present-description present-description-centered markdown-body" text={currentSlide.description} />
+                    </Motion.div>
+                </div>
+            );
+        }
+
+        if (currentSlide.type === 'link') {
+            return (
+                <div className="present-text-layout">
+                    <Motion.div initial={instant ? false : { opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: instant ? 0 : quick ? 0.12 : 0.8 }} className="present-link-layout">
+                        <h1 className="present-title">{currentSlide.title}</h1>
+                        {currentSlide.description?.trim() ? (
+                            <Markdown className="present-description present-description-centered markdown-body" text={currentSlide.description} />
+                        ) : null}
+                        <a
+                            href={currentSlide.href || '#'}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="btn btn-primary present-link-button"
+                        >
+                            {currentSlide.linkText || 'Open link'} <ExternalLink size={18} />
+                        </a>
+                    </Motion.div>
+                </div>
+            );
+        }
+
+        if (currentSlide.type === 'video') {
+            return (
+                <div className="present-video-layout">
+                    <video
+                        src={currentSlide.image}
+                        autoPlay
+                        loop
+                        controls
+                        className="present-video"
+                    />
+                    <div className="present-video-overlay">
+                        <h1 className="present-title">{currentSlide.title}</h1>
+                    </div>
+                </div>
+            );
+        }
+
+        return (
+            <div className={`present-image-layout ${currentSlide.description?.trim() ? '' : 'present-image-layout-stacked'}`}>
+                <div>
+                    <h1 className="present-title">{currentSlide.title}</h1>
+                    {currentSlide.description?.trim() ? (
+                        <Markdown className="present-description markdown-body" text={currentSlide.description} />
+                    ) : null}
+                </div>
+
+                <Motion.div initial={instant ? false : { opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: instant ? 0 : quick ? 0.12 : 0.6 }} className="present-image-card">
+                    <div className="present-image-glow" />
+                    <div className="present-image-shell glass">
+                        <img
+                            src={currentSlide.image}
+                            alt={currentSlide.title}
+                            className="present-image"
+                        />
+                    </div>
+                </Motion.div>
+            </div>
+        );
+    });
+
+const PresentationMode = ({ slides, onExit, initialIndex = 0, theme = 'dungeon', gesturesEnabled = false, onToggleGestures, showCameraPreview = true, transitionMode = 'classic' }) => {
     const [currentIndex, setCurrentIndex] = useState(() => clampIndex(initialIndex, slides.length));
     const [pokeballActive, setPokeballActive] = useState(false);
     const [showNotes, setShowNotes] = useState(false);
+    const [notesError, setNotesError] = useState('');
     const [notesWindowOpen, setNotesWindowOpen] = useState(false);
     const [pipActive, setPipActive] = useState(false);
     const videoRef = useRef(null);
     const timeoutsRef = useRef([]);
     const notesWinRef = useRef(null);
+    const notesRequestRef = useRef(0);
+    const notesOpeningRef = useRef(false);
+    const navLockedRef = useRef(false);
+    const reduceMotion = useReducedMotion();
+    const instant = reduceMotion || transitionMode === 'instant';
+    const quick = transitionMode === 'quick';
 
     // Clear pending wipe timers and the notes window on unmount.
     useEffect(() => () => {
+        notesRequestRef.current++;
         timeoutsRef.current.forEach(clearTimeout);
         const win = notesWinRef.current;
         if (win && !win.closed) {
@@ -514,6 +512,8 @@ const PresentationMode = ({ slides, onExit, initialIndex = 0, theme = 'dungeon',
     }, []);
 
     const toggleNotes = useCallback(async () => {
+        if (notesOpeningRef.current) return;
+        setNotesError('');
         if (notesWinRef.current && !notesWinRef.current.closed) {
             closeNotesWindow();
             return;
@@ -522,6 +522,8 @@ const PresentationMode = ({ slides, onExit, initialIndex = 0, theme = 'dungeon',
             setShowNotes(false);
             return;
         }
+        notesOpeningRef.current = true;
+        const request = ++notesRequestRef.current;
         let win = null;
         if (window.documentPictureInPicture?.requestWindow) {
             try {
@@ -532,6 +534,11 @@ const PresentationMode = ({ slides, onExit, initialIndex = 0, theme = 'dungeon',
             try {
                 win = window.open('', 'presenter-notes', 'popup=yes,width=440,height=300');
             } catch { win = null; }
+        }
+        notesOpeningRef.current = false;
+        if (request !== notesRequestRef.current) {
+            try { win?.close(); } catch { /* already closed */ }
+            return;
         }
         if (win) {
             initNotesWindow(win);
@@ -545,21 +552,25 @@ const PresentationMode = ({ slides, onExit, initialIndex = 0, theme = 'dungeon',
                 }
             });
         } else {
-            // Popup blocked — last resort is the on-slide overlay (visible on a shared screen).
-            setShowNotes(true);
+            setNotesError('Notes window blocked or unavailable. Your notes remain hidden. Allow popups and retry.');
         }
     }, [showNotes, closeNotesWindow]);
 
     const triggerNav = useCallback((newIndex) => {
-        if (pokeballActive) return;
+        if (navLockedRef.current) return;
         const clamped = clampIndex(newIndex, slides.length);
         if (clamped === currentIndex) return;
-        setPokeballActive(true);
+        if (instant) { setCurrentIndex(clamped); return; }
+        navLockedRef.current = true;
+        timeoutsRef.current.forEach(clearTimeout);
+        timeoutsRef.current = [];
+        if (!quick) setPokeballActive(true);
         // Swap content at the midpoint of the animation (350ms into 700ms total)
-        timeoutsRef.current.push(setTimeout(() => setCurrentIndex(clamped), 350));
+        if (quick) setCurrentIndex(clamped);
+        else timeoutsRef.current.push(setTimeout(() => setCurrentIndex(clamped), 350));
         // Remove wipe overlay after animation completes
-        timeoutsRef.current.push(setTimeout(() => setPokeballActive(false), 760));
-    }, [pokeballActive, currentIndex, slides.length]);
+        timeoutsRef.current.push(setTimeout(() => { setPokeballActive(false); navLockedRef.current = false; timeoutsRef.current = []; }, quick ? 160 : 760));
+    }, [currentIndex, slides.length, instant, quick]);
 
     useEffect(() => {
         const handleKeyDown = (e) => {
@@ -657,106 +668,6 @@ const PresentationMode = ({ slides, onExit, initialIndex = 0, theme = 'dungeon',
         );
     }
 
-    const renderContent = () => {
-        if (currentSlide.type === 'code') {
-            return (
-                <div className="present-code-layout">
-                    <h1 className="present-title">{currentSlide.title}</h1>
-                    <div className="glass present-code-panel">
-                        <SyntaxHighlighter language="javascript" style={vscDarkPlus} showLineNumbers={true} customStyle={{ background: 'transparent', margin: 0, fontSize: '1.1rem' }}>
-                            {currentSlide.code || '// No code provided'}
-                        </SyntaxHighlighter>
-                    </div>
-                </div>
-            );
-        }
-
-        if (currentSlide.type === 'command') {
-            return currentSlide.terminal
-                ? <TerminalCommandSlide key={currentSlide.id} slide={currentSlide} />
-                : <CommandSlide key={currentSlide.id} slide={currentSlide} />;
-        }
-
-        if (currentSlide.type === 'text') {
-            return (
-                <div className="present-text-layout">
-                    <Motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8 }}>
-                        <h1 className="present-title">{currentSlide.title}</h1>
-                        <div
-                            className="present-description present-description-centered markdown-body"
-                            dangerouslySetInnerHTML={{ __html: renderMarkdown(currentSlide.description) }}
-                        />
-                    </Motion.div>
-                </div>
-            );
-        }
-
-        if (currentSlide.type === 'link') {
-            return (
-                <div className="present-text-layout">
-                    <Motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8 }} className="present-link-layout">
-                        <h1 className="present-title">{currentSlide.title}</h1>
-                        {currentSlide.description?.trim() ? (
-                            <div
-                                className="present-description present-description-centered markdown-body"
-                                dangerouslySetInnerHTML={{ __html: renderMarkdown(currentSlide.description) }}
-                            />
-                        ) : null}
-                        <a
-                            href={currentSlide.href || '#'}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="btn btn-primary present-link-button"
-                        >
-                            {currentSlide.linkText || 'Open link'} <ExternalLink size={18} />
-                        </a>
-                    </Motion.div>
-                </div>
-            );
-        }
-
-        if (currentSlide.type === 'video') {
-            return (
-                <div className="present-video-layout">
-                    <video
-                        src={currentSlide.image}
-                        autoPlay
-                        loop
-                        controls
-                        className="present-video"
-                    />
-                    <div className="present-video-overlay">
-                        <h1 className="present-title">{currentSlide.title}</h1>
-                    </div>
-                </div>
-            );
-        }
-
-        return (
-            <div className={`present-image-layout ${currentSlide.description?.trim() ? '' : 'present-image-layout-stacked'}`}>
-                <div>
-                    <h1 className="present-title">{currentSlide.title}</h1>
-                    {currentSlide.description?.trim() ? (
-                        <div
-                            className="present-description markdown-body"
-                            dangerouslySetInnerHTML={{ __html: renderMarkdown(currentSlide.description) }}
-                        />
-                    ) : null}
-                </div>
-
-                <Motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.6 }} className="present-image-card">
-                    <div className="present-image-glow" />
-                    <div className="present-image-shell glass">
-                        <img
-                            src={currentSlide.image}
-                            alt={currentSlide.title}
-                            className="present-image"
-                        />
-                    </div>
-                </Motion.div>
-            </div>
-        );
-    };
 
     return (
         <div className="presentation-shell">
@@ -802,6 +713,12 @@ const PresentationMode = ({ slides, onExit, initialIndex = 0, theme = 'dungeon',
 
             <div onClick={goToPrev} className="presentation-nav presentation-nav-prev" />
             <div onClick={goToNext} className="presentation-nav presentation-nav-next" />
+
+            {notesError && <div className="presenter-notes glass" role="alert">
+                <p>{notesError}</p>
+                <button className="btn btn-secondary" onClick={toggleNotes}>Retry notes window</button>
+                <button className="btn btn-secondary" onClick={() => { setNotesError(''); setShowNotes(true); }}>Show notes on this slide (visible to audience)</button>
+            </div>}
 
             {showNotes && !notesWindowOpen && (
                 <div className="presenter-notes glass">
@@ -849,16 +766,16 @@ const PresentationMode = ({ slides, onExit, initialIndex = 0, theme = 'dungeon',
                 </div>
             )}
 
-            <AnimatePresence mode="wait">
+            <AnimatePresence mode={instant || quick ? 'sync' : 'wait'}>
                 <Motion.div
                     key={safeIndex}
-                    initial={{ opacity: 0, x: 20 }}
+                    initial={instant ? false : { opacity: 0, x: 20 }}
                     animate={{ opacity: 1, x: 0 }}
                     exit={{ opacity: 0, x: -20 }}
-                    transition={{ duration: 0.4, ease: [0.23, 1, 0.32, 1] }}
+                    transition={{ duration: instant ? 0 : quick ? 0.12 : 0.4, ease: [0.23, 1, 0.32, 1] }}
                     className="presentation-content"
                 >
-                    {renderContent()}
+                    <SlideContent currentSlide={currentSlide} instant={instant} quick={quick} />
                 </Motion.div>
             </AnimatePresence>
         </div>

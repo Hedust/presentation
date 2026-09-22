@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { memo, useMemo, useRef } from 'react';
 import {
     DndContext,
     closestCenter,
@@ -31,7 +31,7 @@ const DEFAULT_TYPE_ICONS = {
 };
 
 const SlideRow = ({ title, eyebrow = 'collection', typeIcons, slides = [], onReorder, onEdit, onDelete }) => {
-    const icons = { ...DEFAULT_TYPE_ICONS, ...typeIcons };
+    const icons = useMemo(() => ({ ...DEFAULT_TYPE_ICONS, ...typeIcons }), [typeIcons]);
     const isReorderable = !!onReorder;
     const trackRef = useRef(null);
 
@@ -148,7 +148,7 @@ const SortableSlideCard = ({ slide, icons, onEdit, onDelete }) => {
     );
 };
 
-const SlideCardBody = ({ slide, icons = DEFAULT_TYPE_ICONS, onEdit, onDelete, reorderable }) => {
+const SlideCardBody = memo(function SlideCardBody({ slide, icons = DEFAULT_TYPE_ICONS, onEdit, onDelete, reorderable }) {
     const TypeIcon = icons[slide.type] ?? icons.image;
     const icon = <TypeIcon size={34} strokeWidth={1.5} />;
 
@@ -214,6 +214,6 @@ const SlideCardBody = ({ slide, icons = DEFAULT_TYPE_ICONS, onEdit, onDelete, re
             )}
         </div>
     );
-};
+});
 
-export default SlideRow;
+export default memo(SlideRow);

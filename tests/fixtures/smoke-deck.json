@@ -1,0 +1,5 @@
+[
+  {"id": 1, "type": "text", "title": "Javítások ellenőrzése", "description": "**Markdown működik**\n\n- Mentés\n- Diaváltás", "notes": "Privát tesztjegyzet"},
+  {"id": 2, "type": "code", "title": "Kódnézet", "code": "const answer = 42;\nconsole.log(answer);"},
+  {"id": 3, "type": "command", "title": "Terminálpróba", "command": "node -e \"console.log('browser-terminal-ok')\"", "terminal": true}
+]

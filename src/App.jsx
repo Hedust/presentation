@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, lazy, Suspense } from 'react'
+import { useState, useEffect, useMemo, useCallback, useRef, lazy, Suspense } from 'react'
 import Navbar from './components/Navbar'
 import Hero from './components/Hero'
 import SlideRow from './components/SlideRow'
@@ -18,7 +18,7 @@ const defaultSlide = {
 }
 
 const normalizeSlide = (slide, fallbackId = Date.now()) => ({
-  id: slide?.id ?? fallbackId,
+  id: (typeof slide?.id === 'string' && slide.id) || (typeof slide?.id === 'number' && Number.isFinite(slide.id)) ? slide.id : fallbackId,
   title: typeof slide?.title === 'string' && slide.title.trim() ? slide.title : 'Untitled slide',
   description: typeof slide?.description === 'string' ? slide.description : '',
   image: typeof slide?.image === 'string' ? slide.image : '',
@@ -69,35 +69,49 @@ const ensureUniqueIds = (slides) => {
 
 const getStoredSlides = () => {
   if (typeof window === 'undefined') {
-    return [defaultSlide];
+    return { slides: [defaultSlide], error: '' };
   }
 
   try {
     const saved = localStorage.getItem('sunnyside-slides');
     if (!saved) {
-      return [defaultSlide];
+      return { slides: [defaultSlide], error: '' };
     }
 
     const parsed = JSON.parse(saved);
-    if (!Array.isArray(parsed) || parsed.length === 0) {
-      return [defaultSlide];
-    }
+    if (!Array.isArray(parsed)) throw new Error('Invalid saved deck');
 
-    return ensureUniqueIds(parsed.map((slide, index) => normalizeSlide(slide, slide?.id ?? Date.now() + index)));
+    return { slides: ensureUniqueIds(parsed.map((slide, index) => normalizeSlide(slide, Date.now() + index))), error: '' };
   } catch (error) {
     console.error('Failed to parse saved slides:', error);
-    return [defaultSlide];
+    return { slides: [defaultSlide], error: 'Saved slides could not be loaded. The original storage has been left untouched. Import a backup or edit a slide to start saving again.' };
   }
 }
 
 function App() {
-  const [slides, setSlides] = useState(getStoredSlides);
+  const [initialDeck] = useState(getStoredSlides);
+  const [slides, setSlides] = useState(initialDeck.slides);
+  const [storageError, setStorageError] = useState(initialDeck.error);
+  const [savePaused, setSavePaused] = useState(!!initialDeck.error);
+  const [importBackup, setImportBackup] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('deck-before-import'));
+      return Array.isArray(saved) ? ensureUniqueIds(saved.map((slide, i) => normalizeSlide(slide, Date.now() + i))) : null;
+    } catch { return null; }
+  });
+  const [importNotice, setImportNotice] = useState('');
+  const slidesRef = useRef(slides);
+  useEffect(() => { slidesRef.current = slides; }, [slides]);
 
   const [isEditorOpen, setIsEditorOpen] = useState(false)
   const [isPresenting, setIsPresenting] = useState(false)
   const [theme, setTheme] = useState(getStoredTheme)
   const [gesturesEnabled, setGesturesEnabled] = useState(() => getStoredGestureSettings().enabled)
   const [showCameraPreview, setShowCameraPreview] = useState(() => getStoredGestureSettings().showPreview)
+  const [transitionMode, setTransitionMode] = useState(() => {
+    try { return ['classic', 'quick', 'instant'].includes(localStorage.getItem('deck-transition')) ? localStorage.getItem('deck-transition') : 'classic'; }
+    catch { return 'classic'; }
+  });
 
   const copy = getTheme(theme);
 
@@ -123,16 +137,24 @@ function App() {
   }, [gesturesEnabled, showCameraPreview]);
 
   useEffect(() => {
+    if (savePaused) return;
     try {
       localStorage.setItem('sunnyside-slides', JSON.stringify(slides));
+      setStorageError('');
     } catch (error) {
       console.error('Failed to save slides:', error);
+      setStorageError('Slides could not be saved in this browser. Export your slides before closing the page.');
     }
-  }, [slides]);
+  }, [slides, savePaused]);
+
+  useEffect(() => {
+    try { localStorage.setItem('deck-transition', transitionMode); } catch { /* preference only */ }
+  }, [transitionMode]);
 
   const [editingSlide, setEditingSlide] = useState(null);
 
   const handleSaveSlide = (slideData) => {
+    setSavePaused(false);
     if (editingSlide) {
       setSlides((currentSlides) => currentSlides.map((slide) => (
         slide.id === editingSlide.id
@@ -145,33 +167,35 @@ function App() {
     }
   };
 
-  const openEditor = (slide = null) => {
+  const openEditor = useCallback((slide = null) => {
     setEditingSlide(slide);
     setIsEditorOpen(true);
-  };
+  }, []);
 
-  const handleReorder = (newOrder) => {
+  const handleReorder = useCallback((newOrder) => {
+    setSavePaused(false);
     setSlides(newOrder);
-  }
+  }, []);
 
-  const handleDeleteSlide = (slideId) => {
+  const handleDeleteSlide = useCallback((slideId) => {
     if (window.confirm('Are you sure you want to delete this slide?')) {
+      setSavePaused(false);
       setSlides((currentSlides) => currentSlides.filter((slide) => slide.id !== slideId));
     }
-  };
+  }, []);
 
 
-  const handlePresent = () => {
+  const handlePresent = useCallback(() => {
     if (slides.length === 0) {
       alert('Add at least one slide before presenting.');
       return;
     }
     setIsPresenting(true);
-  };
+  }, [slides.length]);
 
   const handleExport = () => {
     const dataStr = JSON.stringify(slides, null, 2);
-    const dataUri = 'data:application/json;charset=utf-8,' + encodeURIComponent(dataStr);
+    const dataUri = URL.createObjectURL(new Blob([dataStr], { type: 'application/json' }));
 
     const exportFileDefaultName = 'sunnyside-slides.json';
 
@@ -179,6 +203,7 @@ function App() {
     linkElement.setAttribute('href', dataUri);
     linkElement.setAttribute('download', exportFileDefaultName);
     linkElement.click();
+    setTimeout(() => URL.revokeObjectURL(dataUri), 1000);
   };
 
   const handleImport = (event) => {
@@ -194,20 +219,38 @@ function App() {
         }
 
         const importedSlides = JSON.parse(fileContent);
-        if (Array.isArray(importedSlides) && importedSlides.length > 0) {
+        if (Array.isArray(importedSlides)) {
+          const backup = slidesRef.current;
+          setImportBackup(backup);
+          try {
+            localStorage.setItem('deck-before-import', JSON.stringify(backup));
+            setImportNotice('Import complete. You can undo this import, including after reloading.');
+          } catch {
+            setImportNotice('Import complete. The previous deck can only be restored until this page closes.');
+          }
+          setSavePaused(false);
           setSlides(ensureUniqueIds(importedSlides.map((slide, index) => normalizeSlide(slide, slide?.id ?? Date.now() + index))));
-          alert('Slides imported successfully!');
         } else {
-          alert('Invalid file format. Please upload a JSON file containing a non-empty array of slides.');
+          alert('Invalid file format. Please upload a JSON file containing an array of slides.');
         }
       } catch (err) {
         console.error('Error importing slides:', err);
         alert('Failed to import slides. Please check the file content.');
       }
     };
+    reader.onerror = () => setImportNotice('The file could not be read. Your slides have not changed.');
     reader.readAsText(file);
     // Clear the input value so the same file can be uploaded again if needed
     event.target.value = '';
+  };
+
+  const undoImport = () => {
+    if (!importBackup) return;
+    setSavePaused(false);
+    setSlides(importBackup);
+    setImportBackup(null);
+    setImportNotice('Previous deck restored.');
+    try { localStorage.removeItem('deck-before-import'); } catch { /* restored in memory */ }
   };
 
   return (
@@ -221,6 +264,7 @@ function App() {
             gesturesEnabled={gesturesEnabled}
             onToggleGestures={() => setGesturesEnabled((on) => !on)}
             showCameraPreview={showCameraPreview}
+            transitionMode={transitionMode}
           />
         </Suspense>
       ) : (
@@ -238,8 +282,19 @@ function App() {
             showCameraPreview={showCameraPreview}
             onPreviewToggle={() => setShowCameraPreview((visible) => !visible)}
             copy={copy}
+            transitionMode={transitionMode}
+            onTransitionChange={setTransitionMode}
           />
           <main className="app-shell">
+            <div className="deck-save-status" role={storageError ? 'alert' : 'status'}>
+              {storageError || 'Saved in this browser'}
+            </div>
+            {(importNotice || importBackup) && (
+              <div className="deck-import-status glass" role="status">
+                <span>{importNotice || 'A deck from before your last import is available.'}</span>
+                {importBackup && <button className="btn btn-secondary" onClick={undoImport}>Undo import</button>}
+              </div>
+            )}
             <Hero slide={slides[0]} onPlay={handlePresent} slideCount={slides.length} copy={copy} />
             <div className="content-rows">
               <SlideRow title={copy.rowSlides} eyebrow={copy.rowEyebrow} typeIcons={copy.icons.slideTypes} slides={slides} onReorder={handleReorder} onEdit={openEditor} onDelete={handleDeleteSlide} />
