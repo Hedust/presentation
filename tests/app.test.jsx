@@ -14,6 +14,7 @@ test('storage failure is visible and export remains available', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     render(<App />);
     expect((await screen.findByRole('alert')).textContent).toMatch(/save|saved|storage/i);
+    fireEvent.click(screen.getByRole('button', { name: 'File', exact: true }));
     expect(screen.getByRole('button', { name: 'Export', exact: true }).disabled).toBe(false);
 });
 

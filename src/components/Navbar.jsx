@@ -1,98 +1,53 @@
-import { useState, useEffect } from 'react';
-import { Plus, Play, Download, Upload, Palette, Camera, Eye, EyeOff } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Plus, Play, Download, Upload, Settings2, ChevronDown, Undo2, Redo2, Layers } from 'lucide-react';
 import { THEME_LIST } from '../themes';
 
-const Navbar = ({
-    onAddSlide, onPresent, onExport, onImport, slideCount,
-    theme, onThemeChange, copy,
-    gesturesEnabled, onGesturesToggle, showCameraPreview, onPreviewToggle,
-    transitionMode, onTransitionChange,
-}) => {
-    const [isScrolled, setIsScrolled] = useState(false);
-    const SlidesIcon = copy.icons.slides;
-
+export default function Navbar({ onAddSlide, onPresent, onExport, onImport, slideCount, theme, onThemeChange, gesturesEnabled, onGesturesToggle, showCameraPreview, onPreviewToggle, transitionMode, onTransitionChange, deckName, onDeckNameChange, storageError, canUndo, canRedo, onUndo, onRedo }) {
+    const [menu, setMenu] = useState(null);
+    const root = useRef(null);
+    const fileButton = useRef(null);
+    const settingsButton = useRef(null);
     useEffect(() => {
-        const handleScroll = () => {
-            setIsScrolled(window.scrollY > 0);
+        if (!menu) return;
+        const outside = event => { if (!root.current?.contains(event.target)) setMenu(null); };
+        const escape = event => {
+            if (event.key !== 'Escape') return;
+            (menu === 'file' ? fileButton : settingsButton).current?.focus();
+            setMenu(null);
         };
-        window.addEventListener('scroll', handleScroll);
-        return () => window.removeEventListener('scroll', handleScroll);
-    }, []);
-
-    return (
-        <nav className="topbar">
-            <div className={`topbar-inner glass ${isScrolled ? 'topbar-inner-scrolled' : ''}`}>
-                <div className="brand-cluster">
-                    {/* Monogram brand mark */}
-                    <div className="brand-mark" />
-                    <div>
-                        <p className="eyebrow">{copy.eyebrow}</p>
-                        <h1 className="brand-title">{copy.brand}</h1>
-                    </div>
-                </div>
-
-                <div className="topbar-center glass">
-                    <span className="forecast-dot" />
-                    <span>{slideCount} slides</span>
-                    <SlidesIcon size={15} />
-                    <span>{copy.ready}</span>
-                </div>
-
-                <div className="topbar-actions">
-                    <label className="btn btn-secondary theme-select-wrap">
-                        Transition
-                        <select className="theme-select" aria-label="Slide transition" value={transitionMode} onChange={e => onTransitionChange(e.target.value)}>
-                            <option value="classic">Classic</option>
-                            <option value="quick">Quick</option>
-                            <option value="instant">Instant</option>
-                        </select>
-                    </label>
-                    <button
-                        className={`btn btn-secondary ${gesturesEnabled ? 'btn-toggled' : ''}`}
-                        onClick={onGesturesToggle}
-                        title="Gesture control during presentation — ✋ next, ✊ previous (toggle with C while presenting)"
-                    >
-                        <Camera size={16} /> Gestures {gesturesEnabled ? 'On' : 'Off'}
-                    </button>
-                    <button
-                        className={`btn btn-secondary ${showCameraPreview ? 'btn-toggled' : ''}`}
-                        onClick={onPreviewToggle}
-                        disabled={!gesturesEnabled}
-                        title={showCameraPreview ? 'Camera preview shown during presentation' : 'Camera preview hidden (gestures still work)'}
-                        aria-label="Toggle camera preview visibility"
-                    >
-                        {showCameraPreview ? <Eye size={16} /> : <EyeOff size={16} />}
-                    </button>
-                    <label className="btn btn-secondary theme-select-wrap" title="Switch theme">
-                        <Palette size={16} />
-                        <select
-                            className="theme-select"
-                            value={theme}
-                            onChange={(e) => onThemeChange(e.target.value)}
-                            aria-label="Theme"
-                        >
-                            {THEME_LIST.map((t) => (
-                                <option key={t.id} value={t.id}>{t.label}</option>
-                            ))}
-                        </select>
-                    </label>
-                    <label className="btn btn-secondary nav-input-button">
-                        <Upload size={16} /> Import
-                        <input type="file" accept=".json" onChange={onImport} style={{ display: 'none' }} />
-                    </label>
-                    <button className="btn btn-secondary" onClick={onExport}>
-                        <Download size={16} /> Export
-                    </button>
-                    <button className="btn btn-secondary" onClick={onAddSlide}>
-                        <Plus size={16} /> New Slide
-                    </button>
-                    <button className="btn btn-primary" onClick={onPresent}>
-                        <Play size={16} fill="currentColor" /> Present
-                    </button>
+        document.addEventListener('pointerdown', outside);
+        document.addEventListener('keydown', escape);
+        document.addEventListener('focusin', outside);
+        return () => { document.removeEventListener('pointerdown', outside); document.removeEventListener('keydown', escape); document.removeEventListener('focusin', outside); };
+    }, [menu]);
+    return <header className="editor-topbar" ref={root}>
+        <div className="workspace-brand"><div className="workspace-logo"><Layers size={20} /></div><div className="deck-identity">
+            <input aria-label="Presentation name" className="deck-name" value={deckName} onChange={e => onDeckNameChange(e.target.value)} placeholder="Untitled presentation" />
+            <span className={`save-indicator ${storageError ? 'save-failed' : ''}`} role={storageError ? 'alert' : 'status'}>{storageError || 'Saved in this browser'}</span>
+        </div></div>
+        <nav className="workspace-toolbar" aria-label="Deck actions">
+            <div className="toolbar-menu">
+                <button ref={fileButton} className="workspace-action" aria-expanded={menu === 'file'} aria-controls="file-menu" onClick={() => setMenu(menu === 'file' ? null : 'file')}>File <ChevronDown size={13} /></button>
+                <div id="file-menu" className="workspace-popover file-popover" hidden={menu !== 'file'}>
+                    <label className="file-import-action"><Upload size={16} /> Import JSON<input aria-label="Import JSON" type="file" accept=".json" onChange={event => { onImport(event); setMenu(null); }} /></label>
+                    <button onClick={() => { onExport(); setMenu(null); }}><Download size={16} /> Export</button>
+                    <p>JSON keeps all slide content and presenter notes.</p>
                 </div>
             </div>
+            <div className="history-actions"><button className="workspace-icon" onClick={onUndo} disabled={!canUndo} aria-label="Undo" title="Undo (Ctrl+Z)"><Undo2 size={17} /></button><button className="workspace-icon" onClick={onRedo} disabled={!canRedo} aria-label="Redo" title="Redo (Ctrl+Shift+Z)"><Redo2 size={17} /></button></div>
+            <div className="toolbar-menu">
+                <button ref={settingsButton} className="workspace-action" aria-label="Settings" aria-expanded={menu === 'settings'} aria-controls="settings-menu" onClick={() => setMenu(menu === 'settings' ? null : 'settings')}><Settings2 size={17} /><span className="toolbar-label">Settings</span></button>
+                <div id="settings-menu" className="workspace-popover settings-popover" hidden={menu !== 'settings'}>
+                    <h2>Presentation settings</h2>
+                    <label>Theme<select aria-label="Theme" value={theme} onChange={e => onThemeChange(e.target.value)}>{THEME_LIST.map(t => <option key={t.id} value={t.id}>{t.label}</option>)}</select></label>
+                    <label>Transition<select aria-label="Slide transition" value={transitionMode} onChange={e => onTransitionChange(e.target.value)}><option value="classic">Classic</option><option value="quick">Quick</option><option value="instant">Instant</option></select></label>
+                    <label className="settings-check"><input type="checkbox" checked={gesturesEnabled} onChange={onGesturesToggle} />Gesture control</label>
+                    <label className="settings-check"><input type="checkbox" checked={showCameraPreview} onChange={onPreviewToggle} disabled={!gesturesEnabled} />Camera preview</label>
+                    <p>Gestures activate only during presentation. Open palm: next slide. Fist: previous slide.</p>
+                </div>
+            </div>
+            <button className="workspace-action new-slide-action" aria-label="New Slide" title="New Slide" onClick={onAddSlide}><Plus size={17} /><span className="new-slide-label">New Slide</span></button>
+            <button className="btn btn-primary workspace-present" disabled={!slideCount} onClick={onPresent}><Play size={15} fill="currentColor" />Present</button>
         </nav>
-    );
-};
-
-export default Navbar;
+    </header>;
+}
