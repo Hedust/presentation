@@ -1,7 +1,8 @@
-import { memo, useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { motion as Motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { X, ExternalLink, StickyNote, Camera, PictureInPicture2, Play, LoaderCircle, CircleCheck, CircleAlert, Eye, Maximize, Minimize, Square, AppWindow } from 'lucide-react';
 import Markdown from './Markdown';
+import SlideContent from './SlideContent';
 import { waitForApp } from '../utils/waitForApp';
 import { useHandGestures, GESTURE_NEXT, GESTURE_PREV } from '../utils/useHandGestures';
 import { getTheme } from '../themes';
@@ -56,12 +57,6 @@ const WIPE_EMBLEMS = {
 };
 // PrismLight with only the languages the deck uses — the full Prism build
 // would pull every grammar (hundreds of kB) into the bundle.
-import { PrismLight as SyntaxHighlighter } from 'react-syntax-highlighter';
-import jsGrammar from 'react-syntax-highlighter/dist/esm/languages/prism/javascript';
-import { vscDarkPlus } from 'react-syntax-highlighter/dist/esm/styles/prism';
-
-SyntaxHighlighter.registerLanguage('javascript', jsGrammar);
-
 /* Embedded terminal slide — runs a console program (e.g. a Java project)
    through /api/term/*, streams its output into the slide via SSE, and
    forwards typed input to the program's stdin. */
@@ -383,97 +378,6 @@ const clampIndex = (index, length) => {
     return Math.min(Math.max(index, 0), length - 1);
 };
 
-const SlideContent = memo(function SlideContent({ currentSlide, instant, quick }) {
-        if (currentSlide.type === 'code') {
-            return (
-                <div className="present-code-layout">
-                    <h1 className="present-title">{currentSlide.title}</h1>
-                    <div className="glass present-code-panel">
-                        <SyntaxHighlighter language="javascript" style={vscDarkPlus} showLineNumbers={true} customStyle={{ background: 'transparent', margin: 0, fontSize: '1.1rem' }}>
-                            {currentSlide.code || '// No code provided'}
-                        </SyntaxHighlighter>
-                    </div>
-                </div>
-            );
-        }
-
-        if (currentSlide.type === 'command') {
-            return currentSlide.terminal
-                ? <TerminalCommandSlide key={currentSlide.id} slide={currentSlide} />
-                : <CommandSlide key={currentSlide.id} slide={currentSlide} instant={instant} quick={quick} />;
-        }
-
-        if (currentSlide.type === 'text') {
-            return (
-                <div className="present-text-layout">
-                    <Motion.div initial={instant ? false : { opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: instant ? 0 : quick ? 0.12 : 0.8 }}>
-                        <h1 className="present-title">{currentSlide.title}</h1>
-                        <Markdown className="present-description present-description-centered markdown-body" text={currentSlide.description} />
-                    </Motion.div>
-                </div>
-            );
-        }
-
-        if (currentSlide.type === 'link') {
-            return (
-                <div className="present-text-layout">
-                    <Motion.div initial={instant ? false : { opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: instant ? 0 : quick ? 0.12 : 0.8 }} className="present-link-layout">
-                        <h1 className="present-title">{currentSlide.title}</h1>
-                        {currentSlide.description?.trim() ? (
-                            <Markdown className="present-description present-description-centered markdown-body" text={currentSlide.description} />
-                        ) : null}
-                        <a
-                            href={currentSlide.href || '#'}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="btn btn-primary present-link-button"
-                        >
-                            {currentSlide.linkText || 'Open link'} <ExternalLink size={18} />
-                        </a>
-                    </Motion.div>
-                </div>
-            );
-        }
-
-        if (currentSlide.type === 'video') {
-            return (
-                <div className="present-video-layout">
-                    <video
-                        src={currentSlide.image}
-                        autoPlay
-                        loop
-                        controls
-                        className="present-video"
-                    />
-                    <div className="present-video-overlay">
-                        <h1 className="present-title">{currentSlide.title}</h1>
-                    </div>
-                </div>
-            );
-        }
-
-        return (
-            <div className={`present-image-layout ${currentSlide.description?.trim() ? '' : 'present-image-layout-stacked'}`}>
-                <div>
-                    <h1 className="present-title">{currentSlide.title}</h1>
-                    {currentSlide.description?.trim() ? (
-                        <Markdown className="present-description markdown-body" text={currentSlide.description} />
-                    ) : null}
-                </div>
-
-                <Motion.div initial={instant ? false : { opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: instant ? 0 : quick ? 0.12 : 0.6 }} className="present-image-card">
-                    <div className="present-image-glow" />
-                    <div className="present-image-shell glass">
-                        <img
-                            src={currentSlide.image}
-                            alt={currentSlide.title}
-                            className="present-image"
-                        />
-                    </div>
-                </Motion.div>
-            </div>
-        );
-    });
 
 const PresentationMode = ({ slides, onExit, initialIndex = 0, theme = 'dungeon', gesturesEnabled = false, onToggleGestures, showCameraPreview = true, transitionMode = 'classic' }) => {
     const [currentIndex, setCurrentIndex] = useState(() => clampIndex(initialIndex, slides.length));
@@ -775,7 +679,7 @@ const PresentationMode = ({ slides, onExit, initialIndex = 0, theme = 'dungeon',
                     transition={{ duration: instant ? 0 : quick ? 0.12 : 0.4, ease: [0.23, 1, 0.32, 1] }}
                     className="presentation-content"
                 >
-                    <SlideContent currentSlide={currentSlide} instant={instant} quick={quick} />
+                    <SlideContent currentSlide={currentSlide} instant={instant} quick={quick} commandContent={currentSlide.type === 'command' ? (currentSlide.terminal ? <TerminalCommandSlide key={currentSlide.id} slide={currentSlide} /> : <CommandSlide key={currentSlide.id} slide={currentSlide} instant={instant} quick={quick} />) : null} />
                 </Motion.div>
             </AnimatePresence>
         </div>

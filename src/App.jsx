@@ -1,8 +1,8 @@
-import { useState, useEffect, useMemo, useCallback, useRef, lazy, Suspense } from 'react'
+import { useState, useEffect, useCallback, useRef, lazy, Suspense } from 'react'
 import Navbar from './components/Navbar'
-import Hero from './components/Hero'
-import SlideRow from './components/SlideRow'
-import EditorModal from './components/EditorModal'
+import EditorWorkspace from './components/EditorWorkspace'
+import { useDeckHistory } from './utils/useDeckHistory'
+import './workspace.css'
 import { getTheme, isValidTheme } from './themes'
 
 // Loaded only when presenting — keeps the syntax highlighter and the
@@ -90,7 +90,13 @@ const getStoredSlides = () => {
 
 function App() {
   const [initialDeck] = useState(getStoredSlides);
-  const [slides, setSlides] = useState(initialDeck.slides);
+  const { slides, update: setSlides, undo, redo, endGroup, canUndo, canRedo } = useDeckHistory(initialDeck.slides);
+  const [selectedId, setSelectedId] = useState(initialDeck.slides[0]?.id);
+  const selectedSlide = slides.find(slide => slide.id === selectedId) || slides[0];
+  const [presentIndex, setPresentIndex] = useState(0);
+  const [deckName, setDeckName] = useState(() => {
+    try { return localStorage.getItem('deck-name') || 'Untitled presentation'; } catch { return 'Untitled presentation'; }
+  });
   const [storageError, setStorageError] = useState(initialDeck.error);
   const [savePaused, setSavePaused] = useState(!!initialDeck.error);
   const [importBackup, setImportBackup] = useState(() => {
@@ -103,7 +109,6 @@ function App() {
   const slidesRef = useRef(slides);
   useEffect(() => { slidesRef.current = slides; }, [slides]);
 
-  const [isEditorOpen, setIsEditorOpen] = useState(false)
   const [isPresenting, setIsPresenting] = useState(false)
   const [theme, setTheme] = useState(getStoredTheme)
   const [gesturesEnabled, setGesturesEnabled] = useState(() => getStoredGestureSettings().enabled)
@@ -112,11 +117,6 @@ function App() {
     try { return ['classic', 'quick', 'instant'].includes(localStorage.getItem('deck-transition')) ? localStorage.getItem('deck-transition') : 'classic'; }
     catch { return 'classic'; }
   });
-
-  const copy = getTheme(theme);
-
-  // Memoized so the preview row doesn't get a fresh array (and re-render) on every App render.
-  const reversedSlides = useMemo(() => [...slides].reverse(), [slides]);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -151,53 +151,76 @@ function App() {
     try { localStorage.setItem('deck-transition', transitionMode); } catch { /* preference only */ }
   }, [transitionMode]);
 
-  const [editingSlide, setEditingSlide] = useState(null);
+  const selectSlide = useCallback((id) => { setSelectedId(id); endGroup(); }, [endGroup]);
 
-  const handleSaveSlide = (slideData) => {
+  const handleAddSlide = () => {
+    const slide = normalizeSlide({ id: crypto.randomUUID(), title: 'Untitled slide', type: 'text' });
     setSavePaused(false);
-    if (editingSlide) {
-      setSlides((currentSlides) => currentSlides.map((slide) => (
-        slide.id === editingSlide.id
-          ? normalizeSlide({ ...slide, ...slideData }, editingSlide.id)
-          : slide
-      )));
-      setEditingSlide(null);
-    } else {
-      setSlides((currentSlides) => [...currentSlides, normalizeSlide(slideData, Date.now())]);
-    }
+    setSlides(current => [...current, slide]);
+    setSelectedId(slide.id);
   };
 
-  const openEditor = useCallback((slide = null) => {
-    setEditingSlide(slide);
-    setIsEditorOpen(true);
-  }, []);
+  const handleChange = (field, value) => {
+    if (!selectedSlide) return;
+    setSavePaused(false);
+    setSlides(current => current.map(slide => slide.id === selectedSlide.id ? { ...slide, [field]: value } : slide), `${selectedSlide.id}:${field}`);
+  };
 
   const handleReorder = useCallback((newOrder) => {
     setSavePaused(false);
     setSlides(newOrder);
-  }, []);
+  }, [setSlides]);
 
-  const handleDeleteSlide = useCallback((slideId) => {
-    if (window.confirm('Are you sure you want to delete this slide?')) {
-      setSavePaused(false);
-      setSlides((currentSlides) => currentSlides.filter((slide) => slide.id !== slideId));
-    }
-  }, []);
+  const handleDuplicate = () => {
+    if (!selectedSlide) return;
+    const duplicate = { ...selectedSlide, id: crypto.randomUUID(), title: `${selectedSlide.title || 'Untitled slide'} copy` };
+    setSavePaused(false);
+    setSlides(current => {
+      const next = [...current];
+      next.splice(current.findIndex(slide => slide.id === selectedSlide.id) + 1, 0, duplicate);
+      return next;
+    });
+    setSelectedId(duplicate.id);
+  };
 
+  const handleDelete = () => {
+    if (!selectedSlide) return;
+    const index = slides.indexOf(selectedSlide);
+    setSavePaused(false);
+    setSlides(current => current.filter(slide => slide.id !== selectedSlide.id));
+    setSelectedId(slides[index + 1]?.id ?? slides[index - 1]?.id);
+  };
 
-  const handlePresent = useCallback(() => {
-    if (slides.length === 0) {
-      alert('Add at least one slide before presenting.');
-      return;
-    }
+  const handlePresent = (index = 0) => {
+    if (!slides.length) return;
+    endGroup();
+    setPresentIndex(index);
     setIsPresenting(true);
-  }, [slides.length]);
+  };
+
+  useEffect(() => {
+    if (isPresenting) return;
+    const shortcut = event => {
+      if (!(event.ctrlKey || event.metaKey) || event.altKey || event.key.toLowerCase() !== 'z') return;
+      const target = event.target;
+      if (target instanceof Element && (target.closest('input, textarea, select') || target.isContentEditable)) return;
+      event.preventDefault();
+      if (event.shiftKey) redo(); else undo();
+    };
+    window.addEventListener('keydown', shortcut);
+    return () => window.removeEventListener('keydown', shortcut);
+  }, [isPresenting, undo, redo]);
+
+  const handleDeckName = value => {
+    setDeckName(value);
+    try { localStorage.setItem('deck-name', value); } catch { /* Slide saving reports storage failures. */ }
+  };
 
   const handleExport = () => {
     const dataStr = JSON.stringify(slides, null, 2);
     const dataUri = URL.createObjectURL(new Blob([dataStr], { type: 'application/json' }));
 
-    const exportFileDefaultName = 'sunnyside-slides.json';
+    const exportFileDefaultName = `${deckName.trim().replace(/[<>:"/\\|?*]/g, '-') || 'presentation'}.json`;
 
     const linkElement = document.createElement('a');
     linkElement.setAttribute('href', dataUri);
@@ -254,11 +277,12 @@ function App() {
   };
 
   return (
-    <div className="app">
+    <div className={`app ${isPresenting ? '' : 'workspace-app'}`}>
       {isPresenting ? (
         <Suspense fallback={<div className="presentation-shell"><div className="app presentation-background" /></div>}>
           <PresentationMode
             slides={slides}
+            initialIndex={presentIndex}
             onExit={() => setIsPresenting(false)}
             theme={theme}
             gesturesEnabled={gesturesEnabled}
@@ -270,47 +294,43 @@ function App() {
       ) : (
         <>
           <Navbar
-            onAddSlide={() => openEditor(null)}
-            onPresent={handlePresent}
+            onAddSlide={handleAddSlide}
+            onPresent={() => handlePresent(0)}
             onExport={handleExport}
             onImport={handleImport}
             slideCount={slides.length}
             theme={theme}
             onThemeChange={setTheme}
             gesturesEnabled={gesturesEnabled}
-            onGesturesToggle={() => setGesturesEnabled((on) => !on)}
+            onGesturesToggle={() => setGesturesEnabled(on => !on)}
             showCameraPreview={showCameraPreview}
-            onPreviewToggle={() => setShowCameraPreview((visible) => !visible)}
-            copy={copy}
+            onPreviewToggle={() => setShowCameraPreview(visible => !visible)}
             transitionMode={transitionMode}
             onTransitionChange={setTransitionMode}
+            deckName={deckName}
+            onDeckNameChange={handleDeckName}
+            storageError={storageError}
+            canUndo={canUndo}
+            canRedo={canRedo}
+            onUndo={undo}
+            onRedo={redo}
           />
-          <main className="app-shell">
-            <div className="deck-save-status" role={storageError ? 'alert' : 'status'}>
-              {storageError || 'Saved in this browser'}
-            </div>
-            {(importNotice || importBackup) && (
-              <div className="deck-import-status glass" role="status">
-                <span>{importNotice || 'A deck from before your last import is available.'}</span>
-                {importBackup && <button className="btn btn-secondary" onClick={undoImport}>Undo import</button>}
-              </div>
-            )}
-            <Hero slide={slides[0]} onPlay={handlePresent} slideCount={slides.length} copy={copy} />
-            <div className="content-rows">
-              <SlideRow title={copy.rowSlides} eyebrow={copy.rowEyebrow} typeIcons={copy.icons.slideTypes} slides={slides} onReorder={handleReorder} onEdit={openEditor} onDelete={handleDeleteSlide} />
-              <SlideRow title={copy.rowPreview} eyebrow={copy.rowEyebrow} typeIcons={copy.icons.slideTypes} slides={reversedSlides} />
-            </div>
-          </main>
-
-          {isEditorOpen && (
-            <EditorModal
-              key={editingSlide?.id ?? 'new-slide'}
-              onClose={() => { setIsEditorOpen(false); setEditingSlide(null); }}
-              onSave={handleSaveSlide}
-              initialData={editingSlide}
-              eyebrow={copy.editorEyebrow}
-            />
-          )}
+          {(importNotice || importBackup) && <div className="workspace-notice" role="status">
+            <span>{importNotice || 'A deck from before your last import is available.'}</span>
+            {importBackup && <button className="workspace-action" onClick={undoImport}>Undo import</button>}
+          </div>}
+          <EditorWorkspace
+            slides={slides}
+            selectedId={selectedSlide?.id}
+            onSelect={selectSlide}
+            onChange={handleChange}
+            onEndEdit={endGroup}
+            onReorder={handleReorder}
+            onDuplicate={handleDuplicate}
+            onDelete={handleDelete}
+            onAdd={handleAddSlide}
+            onPresent={handlePresent}
+          />
         </>
       )}
     </div>

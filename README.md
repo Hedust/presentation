@@ -22,9 +22,13 @@ Local command slides need this local server. Publishing only `dist` preserves no
 
 ## Using the editor
 
-- Slides save in this browser. The editor displays a warning if saving fails; use **Export** before closing the page.
-- **Import** accepts the existing JSON array format, including an empty array. **Undo import** restores the previous deck. The backup survives a reload when browser storage is available.
-- **Transition** offers the original Classic effect, Quick, or Instant. The operating system's reduced-motion preference disables slide entrance animations.
+- Select a slide on the left, edit its fields on the right, and see changes in the central preview. On smaller screens, use **Slides**, **Preview**, and **Properties** to switch panels. The overview button shows all slides in a grid.
+- Slides save in this browser as you edit. The editor displays a warning if saving fails; use **File → Export** before closing the page. Rename the presentation at the top to choose the exported filename; the JSON content remains the compatible slide array.
+- **File → Import JSON** accepts the existing JSON array format, including an empty array. **Undo import** restores the previous deck. The backup survives a reload when browser storage is available.
+- **Undo** and **Redo** cover edits, adding, deleting, duplicating, reordering and importing slides. Up to 60 editing steps are kept for this session; nearby keystrokes in the same field are grouped. Use Ctrl/Cmd+Z and Ctrl/Cmd+Shift+Z outside text fields. Inside a field, the browser handles text undo; the toolbar buttons always undo deck edits. History resets on reload, while the latest saved slides and import backup remain.
+- Use the drag handle or the move buttons to reorder slides. Keyboard dragging uses Space to pick up, arrows to move, and Space to drop. **Duplicate slide** copies all content and command settings. Deleting a slide can be undone from the toolbar.
+- **Present** starts at the beginning; **Present from here** starts at the selected slide. Command previews are inert and videos do not autoplay in the editor.
+- **Settings** contains theme, gesture/camera and transition controls. **Transition** offers the original Classic effect, Quick, or Instant. The operating system's reduced-motion preference disables slide entrance animations.
 - In presentation mode, use arrow keys or Space to navigate, **N** for notes, **C** for gestures and Escape to leave.
 - Presenter notes open separately. If the browser blocks that window, notes remain hidden. Showing them on the audience slide requires the explicitly labelled button. Whole-desktop sharing may capture separate windows too.
 - Gesture tracking downloads its model and WASM on demand, uses a worker where supported, and falls back when needed. Camera and window sharing require browser permission.
