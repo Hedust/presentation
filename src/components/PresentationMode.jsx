@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import { motion as Motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { X, ExternalLink, StickyNote, Camera, PictureInPicture2, Play, LoaderCircle, CircleCheck, CircleAlert, Eye, Maximize, Minimize, Square, AppWindow } from 'lucide-react';
 import Markdown from './Markdown';
@@ -7,6 +8,8 @@ import { waitForApp } from '../utils/waitForApp';
 import { useHandGestures, GESTURE_NEXT, GESTURE_PREV } from '../utils/useHandGestures';
 import { getTheme } from '../themes';
 import { useTerminalSession } from '../utils/useTerminalSession';
+import PresenterView from './PresenterView';
+import { usePresenterTimer } from '../utils/usePresenterTimer';
 
 const PresentMarkSVG = ({ size = 150 }) => (
     <svg width={size} height={size} viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
@@ -354,20 +357,24 @@ const CommandSlide = ({ slide, instant = false, quick = false }) => {
     );
 };
 
-/* Presenter notes open in a separate floating window (Document
-   Picture-in-Picture when available, otherwise a small popup). A shared
-   tab or window never includes it, so the audience cannot see the notes. */
-const initNotesWindow = (win) => {
+/* Private tools use a separate window. Share only the audience tab;
+   sharing the entire screen can include the private window. */
+const initNotesWindow = (win, theme) => {
     const doc = win.document;
-    doc.title = 'Presenter notes';
-    const style = doc.createElement('style');
-    style.textContent = `
-        body { margin: 0; padding: 14px 18px; background: #16130f; color: #f2e9d8; font-family: system-ui, sans-serif; overflow: auto; }
-        #presenter-notes-slide { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.7; margin-bottom: 8px; }
-        #presenter-notes-text { font-size: 16px; line-height: 1.5; white-space: pre-wrap; }
-    `;
-    doc.head.appendChild(style);
-    doc.body.innerHTML = '<div id="presenter-notes-slide"></div><div id="presenter-notes-text"></div>';
+    doc.head.replaceChildren();
+    doc.title = 'Presenter view';
+    const base = doc.createElement('base');
+    base.href = document.baseURI;
+    doc.head.appendChild(base);
+    document.querySelectorAll('style, link[rel="stylesheet"]').forEach((node) => {
+        doc.head.appendChild(node.cloneNode(true));
+    });
+    doc.documentElement.dataset.theme = theme;
+    doc.body.className = 'presenter-window';
+    doc.body.replaceChildren();
+    const root = doc.createElement('div');
+    doc.body.appendChild(root);
+    return root;
 };
 
 const clampIndex = (index, length) => {
@@ -379,16 +386,20 @@ const clampIndex = (index, length) => {
 };
 
 
-const PresentationMode = ({ slides, onExit, initialIndex = 0, theme = 'dungeon', gesturesEnabled = false, onToggleGestures, showCameraPreview = true, transitionMode = 'classic' }) => {
+const PresentationMode = ({ slides, onExit, initialIndex = 0, theme = 'dungeon', gesturesEnabled = false, onToggleGestures, showCameraPreview = true, transitionMode = 'classic', presenterMinutes = 5 }) => {
     const [currentIndex, setCurrentIndex] = useState(() => clampIndex(initialIndex, slides.length));
     const [pokeballActive, setPokeballActive] = useState(false);
     const [showNotes, setShowNotes] = useState(false);
     const [notesError, setNotesError] = useState('');
-    const [notesWindowOpen, setNotesWindowOpen] = useState(false);
+    const [presenterWindow, setPresenterWindow] = useState(null);
+    const notesWindowOpen = !!presenterWindow;
+    const [controlsVisible, setControlsVisible] = useState(true);
+    const presenterTimer = usePresenterTimer(presenterMinutes);
     const [pipActive, setPipActive] = useState(false);
     const videoRef = useRef(null);
     const timeoutsRef = useRef([]);
     const notesWinRef = useRef(null);
+    const notesCleanupRef = useRef(null);
     const notesRequestRef = useRef(0);
     const notesOpeningRef = useRef(false);
     const navLockedRef = useRef(false);
@@ -400,6 +411,7 @@ const PresentationMode = ({ slides, onExit, initialIndex = 0, theme = 'dungeon',
     useEffect(() => () => {
         notesRequestRef.current++;
         timeoutsRef.current.forEach(clearTimeout);
+        notesCleanupRef.current?.();
         const win = notesWinRef.current;
         if (win && !win.closed) {
             try { win.close(); } catch { /* already gone */ }
@@ -409,7 +421,9 @@ const PresentationMode = ({ slides, onExit, initialIndex = 0, theme = 'dungeon',
     const closeNotesWindow = useCallback(() => {
         const win = notesWinRef.current;
         notesWinRef.current = null;
-        setNotesWindowOpen(false);
+        notesCleanupRef.current?.();
+        notesCleanupRef.current = null;
+        setPresenterWindow(null);
         if (win && !win.closed) {
             try { win.close(); } catch { /* already gone */ }
         }
@@ -431,12 +445,17 @@ const PresentationMode = ({ slides, onExit, initialIndex = 0, theme = 'dungeon',
         let win = null;
         if (window.documentPictureInPicture?.requestWindow) {
             try {
-                win = await window.documentPictureInPicture.requestWindow({ width: 440, height: 280 });
+                win = await window.documentPictureInPicture.requestWindow({ width: 1000, height: 760 });
             } catch { /* denied or no user activation — fall back to a popup */ }
+        }
+        if (request !== notesRequestRef.current) {
+            try { win?.close(); } catch { /* already closed */ }
+            notesOpeningRef.current = false;
+            return;
         }
         if (!win) {
             try {
-                win = window.open('', 'presenter-notes', 'popup=yes,width=440,height=300');
+                win = window.open('', 'presenter-notes', 'popup=yes,width=1000,height=760');
             } catch { win = null; }
         }
         notesOpeningRef.current = false;
@@ -445,20 +464,48 @@ const PresentationMode = ({ slides, onExit, initialIndex = 0, theme = 'dungeon',
             return;
         }
         if (win) {
-            initNotesWindow(win);
-            notesWinRef.current = win;
-            setNotesWindowOpen(true);
-            // The presenter may close the floating window directly.
-            win.addEventListener('pagehide', () => {
-                if (notesWinRef.current === win) {
-                    notesWinRef.current = null;
-                    setNotesWindowOpen(false);
-                }
-            });
+            try {
+                const root = initNotesWindow(win, theme);
+                notesWinRef.current = win;
+                setPresenterWindow({ win, root });
+                const onClose = () => {
+                    if (notesWinRef.current === win) {
+                        notesWinRef.current = null;
+                        notesCleanupRef.current?.();
+                        notesCleanupRef.current = null;
+                        setPresenterWindow(null);
+                    }
+                };
+                win.addEventListener('pagehide', onClose);
+                notesCleanupRef.current = () => win.removeEventListener('pagehide', onClose);
+            } catch {
+                notesWinRef.current = null;
+                setPresenterWindow(null);
+                try { win.close(); } catch { /* window became inaccessible */ }
+                setNotesError('Notes window unavailable. Your notes remain hidden. Allow popups and retry.');
+            }
         } else {
             setNotesError('Notes window blocked or unavailable. Your notes remain hidden. Allow popups and retry.');
         }
-    }, [showNotes, closeNotesWindow]);
+    }, [showNotes, closeNotesWindow, theme]);
+
+    useEffect(() => {
+        let hideTimer;
+        const showControls = () => {
+            setControlsVisible(true);
+            clearTimeout(hideTimer);
+            hideTimer = setTimeout(() => {
+                if (!document.activeElement?.closest('.presentation-topbar, .presentation-nav')) setControlsVisible(false);
+            }, 3000);
+        };
+        hideTimer = setTimeout(() => setControlsVisible(false), 3000);
+        const events = ['pointermove', 'pointerdown', 'keydown', 'focusin', 'focusout'];
+        events.forEach((event) => window.addEventListener(event, showControls));
+        return () => {
+            clearTimeout(hideTimer);
+            events.forEach((event) => window.removeEventListener(event, showControls));
+        };
+    }, []);
 
     const triggerNav = useCallback((newIndex) => {
         if (navLockedRef.current) return;
@@ -480,7 +527,8 @@ const PresentationMode = ({ slides, onExit, initialIndex = 0, theme = 'dungeon',
         const handleKeyDown = (e) => {
             // Don't hijack keys while typing into an embedded input (e.g. the terminal).
             const tag = e.target?.tagName;
-            if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+            if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target?.isContentEditable) return;
+            if (e.key === ' ' && (tag === 'BUTTON' || tag === 'A')) return;
             if (e.key === 'ArrowRight' || e.key === ' ') {
                 e.preventDefault();
                 triggerNav(currentIndex + 1);
@@ -549,15 +597,20 @@ const PresentationMode = ({ slides, onExit, initialIndex = 0, theme = 'dungeon',
     const safeIndex = clampIndex(currentIndex, slides.length);
     const currentSlide = slides[safeIndex];
 
-    // Keep the floating notes window in sync with the current slide.
+    // Keyboard navigation also works when the private window has focus.
     useEffect(() => {
-        const win = notesWinRef.current;
-        if (!notesWindowOpen || !win || win.closed) return;
-        const slideEl = win.document.getElementById('presenter-notes-slide');
-        const textEl = win.document.getElementById('presenter-notes-text');
-        if (slideEl) slideEl.textContent = `Slide ${safeIndex + 1} / ${slides.length} — ${currentSlide?.title || ''}`;
-        if (textEl) textEl.textContent = currentSlide?.notes?.trim() || 'No notes for this slide.';
-    }, [notesWindowOpen, safeIndex, slides.length, currentSlide]);
+        if (!presenterWindow) return;
+        const { win } = presenterWindow;
+        const navigate = (event) => {
+            if (['INPUT', 'TEXTAREA', 'SELECT'].includes(event.target?.tagName) || event.target?.isContentEditable) return;
+            if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+                event.preventDefault();
+                triggerNav(safeIndex + (event.key === 'ArrowRight' ? 1 : -1));
+            }
+        };
+        win.addEventListener('keydown', navigate);
+        return () => win.removeEventListener('keydown', navigate);
+    }, [presenterWindow, safeIndex, triggerNav]);
 
     if (!currentSlide) {
         return (
@@ -574,7 +627,8 @@ const PresentationMode = ({ slides, onExit, initialIndex = 0, theme = 'dungeon',
 
 
     return (
-        <div className="presentation-shell">
+        <div className={`presentation-shell ${controlsVisible ? '' : 'presentation-controls-hidden'}`}>
+            {presenterWindow && createPortal(<PresenterView slides={slides} index={safeIndex} onNavigate={triggerNav} timer={presenterTimer} theme={theme} />, presenterWindow.root)}
             <div className="app presentation-background" />
 
             {/* Theme-specific transition between slides */}
@@ -615,8 +669,8 @@ const PresentationMode = ({ slides, onExit, initialIndex = 0, theme = 'dungeon',
                 </div>
             </div>
 
-            <div onClick={goToPrev} className="presentation-nav presentation-nav-prev" />
-            <div onClick={goToNext} className="presentation-nav presentation-nav-next" />
+            <button type="button" aria-label="Previous slide" disabled={safeIndex === 0} onClick={goToPrev} className="presentation-nav presentation-nav-prev" />
+            <button type="button" aria-label="Next slide" disabled={safeIndex === slides.length - 1} onClick={goToNext} className="presentation-nav presentation-nav-next" />
 
             {notesError && <div className="presenter-notes glass" role="alert">
                 <p>{notesError}</p>

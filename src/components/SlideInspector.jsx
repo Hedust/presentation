@@ -1,6 +1,10 @@
 import { Copy, Trash2, ChevronUp, ChevronDown } from 'lucide-react';
+import MediaPicker from './MediaPicker';
 
 export default function SlideInspector({ slide, onChange, onEndEdit, onDuplicate, onDelete, onMove, index, count }) {
+    const layouts = { text: [['title', 'Title'], ['comparison', 'Comparison']], image: [['split', 'Split'], ['full-image', 'Full image'], ['diagram', 'Diagram']], code: [['code-explained', 'Code explained']] };
+    const choices = [['standard', 'Standard'], ...(layouts[slide.type] || [])];
+    const activeLayout = choices.some(([value]) => value === slide.layout) ? slide.layout : 'standard';
     const field = (name, label, { multiline = false, ...props } = {}) => {
         const Tag = multiline ? 'textarea' : 'input';
         return <label className="inspector-field">
@@ -20,10 +24,20 @@ export default function SlideInspector({ slide, onChange, onEndEdit, onDuplicate
             <option value="image">Image</option><option value="video">Video</option><option value="code">Code</option>
             <option value="text">Text</option><option value="link">Link</option><option value="command">Command (local)</option>
         </select></label>
+        <label className="inspector-field"><span>Layout</span><select value={activeLayout} onChange={e => onChange('layout', e.target.value)} onBlur={onEndEdit}>
+            {choices.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+        </select></label>
         {field('title', 'Title', { placeholder: 'Untitled slide' })}
         {field('description', 'Description', { multiline: true, rows: 5, placeholder: 'Markdown supported: **bold**, lists, links…' })}
-        {['image', 'video'].includes(slide.type) && field('image', slide.type === 'image' ? 'Image URL' : 'Video URL', { type: 'url', placeholder: 'https://…' })}
+        {['image', 'video'].includes(slide.type) && <>
+            <MediaPicker key={`${slide.id}:${slide.type}`} type={slide.type} value={slide.image || ''} onChange={value => { onEndEdit?.(); onChange('image',value); onEndEdit?.(); }} />
+            {field('image', slide.type === 'image' ? 'Image URL' : 'Video URL', { type: 'text', placeholder: 'https://… or /media/filename' })}
+        </>}
         {slide.type === 'code' && field('code', 'Code', { multiline: true, rows: 10, spellCheck: false, className: 'code-field' })}
+        {['comparison', 'code-explained'].includes(activeLayout) && <>
+            {field('secondaryTitle', activeLayout === 'comparison' ? 'Second column title' : 'Explanation title')}
+            {field('secondaryText', activeLayout === 'comparison' ? 'Second column text' : 'Explanation', { multiline: true, rows: 6, placeholder: 'Markdown supported' })}
+        </>}
         {slide.type === 'link' && <>{field('linkText', 'Button label')}{field('href', 'Destination URL', { type: 'url' })}</>}
         {slide.type === 'command' && <>
             {field('command', 'Command', { spellCheck: false, className: 'code-field' })}

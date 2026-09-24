@@ -10,6 +10,9 @@ lerna-debug.log*
 node_modules
 dist
 dist-ssr
+media/*
+!media/README.md
+!media/package-source.svg
 *.local
 
 # Editor directories and files

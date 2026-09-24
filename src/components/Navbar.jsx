@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Plus, Play, Download, Upload, Settings2, ChevronDown, Undo2, Redo2, Layers } from 'lucide-react';
 import { THEME_LIST } from '../themes';
 
-export default function Navbar({ onAddSlide, onPresent, onExport, onImport, slideCount, theme, onThemeChange, gesturesEnabled, onGesturesToggle, showCameraPreview, onPreviewToggle, transitionMode, onTransitionChange, deckName, onDeckNameChange, storageError, canUndo, canRedo, onUndo, onRedo }) {
+export default function Navbar({ onAddSlide, onPresent, onExport, onExportPdf, onOpenLibrary, onImport, slideCount, theme, onThemeChange, gesturesEnabled, onGesturesToggle, showCameraPreview, onPreviewToggle, transitionMode, onTransitionChange, presenterMinutes, onPresenterMinutesChange, deckName, onDeckNameChange, storageError, canUndo, canRedo, onUndo, onRedo }) {
     const [menu, setMenu] = useState(null);
     const root = useRef(null);
     const fileButton = useRef(null);
@@ -29,8 +29,10 @@ export default function Navbar({ onAddSlide, onPresent, onExport, onImport, slid
             <div className="toolbar-menu">
                 <button ref={fileButton} className="workspace-action" aria-expanded={menu === 'file'} aria-controls="file-menu" onClick={() => setMenu(menu === 'file' ? null : 'file')}>File <ChevronDown size={13} /></button>
                 <div id="file-menu" className="workspace-popover file-popover" hidden={menu !== 'file'}>
+                    <button onClick={() => { setMenu(null); onOpenLibrary(); }}><Layers size={16} /> Presentations</button>
                     <label className="file-import-action"><Upload size={16} /> Import JSON<input aria-label="Import JSON" type="file" accept=".json" onChange={event => { onImport(event); setMenu(null); }} /></label>
                     <button onClick={() => { onExport(); setMenu(null); }}><Download size={16} /> Export</button>
+                    <button disabled={!slideCount} onClick={() => { setMenu(null); onExportPdf(); }}><Download size={16} /> Export PDF</button>
                     <p>JSON keeps all slide content and presenter notes.</p>
                 </div>
             </div>
@@ -41,6 +43,7 @@ export default function Navbar({ onAddSlide, onPresent, onExport, onImport, slid
                     <h2>Presentation settings</h2>
                     <label>Theme<select aria-label="Theme" value={theme} onChange={e => onThemeChange(e.target.value)}>{THEME_LIST.map(t => <option key={t.id} value={t.id}>{t.label}</option>)}</select></label>
                     <label>Transition<select aria-label="Slide transition" value={transitionMode} onChange={e => onTransitionChange(e.target.value)}><option value="classic">Classic</option><option value="quick">Quick</option><option value="instant">Instant</option></select></label>
+                    <label>Target duration (minutes)<input aria-label="Target duration (minutes)" type="number" min="1" max="240" value={presenterMinutes} onChange={e => onPresenterMinutesChange(Math.min(240, Math.max(1, Number(e.target.value) || 1)))} /></label>
                     <label className="settings-check"><input type="checkbox" checked={gesturesEnabled} onChange={onGesturesToggle} />Gesture control</label>
                     <label className="settings-check"><input type="checkbox" checked={showCameraPreview} onChange={onPreviewToggle} disabled={!gesturesEnabled} />Camera preview</label>
                     <p>Gestures activate only during presentation. Open palm: next slide. Fist: previous slide.</p>
