@@ -1434,14 +1434,14 @@ select.weather-input option { background: var(--surface); }
 .present-video-overlay {
   position: absolute;
   left: 1.6rem;
-  bottom: 1.4rem;
+  bottom: 4rem;
   pointer-events: none;
 }
 
 .present-video-overlay .present-title {
   font-size: clamp(1.6rem, 3vw, 2.6rem);
   margin-bottom: 0;
-  color: var(--ink);
+  color: #fff;
   text-shadow: 0 2px 18px rgba(0, 0, 0, 0.8);
 }
 

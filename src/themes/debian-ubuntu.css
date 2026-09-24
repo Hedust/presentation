@@ -1,0 +1,149 @@
+/* Debian / Ubuntu: aubergine surfaces, orange controls, raspberry details.
+   Scoped to this theme. Imported by debian-ubuntu.js; no font downloads needed. */
+[data-theme="debian-ubuntu"] {
+  color-scheme: dark;
+  --paper: #160e1b;
+  --paper-2: #201326;
+  --surface: #2a1b30;
+  --ink: #fff5f0;
+  --ink-soft: #e1cfdc;
+  --muted: #bba6b6;
+  --line: #48324e;
+  --line-strong: #725778;
+  --accent: #f78254;
+  --accent-deep: #e95420;
+  --accent-bright: #ffb38e;
+  --accent-soft: rgba(233, 84, 32, 0.13);
+  --accent-ring: rgba(247, 130, 84, 0.5);
+  --glow-soft: rgba(233, 84, 32, 0.14);
+  --glow-strong: rgba(215, 10, 83, 0.25);
+  --debian-red: #d70a53;
+  --debian-bright: #ff7eab;
+  --text-primary: var(--ink);
+  --text-secondary: var(--ink-soft);
+  --text-muted: var(--muted);
+  --font-main: "Ubuntu", "Segoe UI", system-ui, sans-serif;
+  --font-display: "Ubuntu", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Ubuntu Mono", "IBM Plex Mono", "Cascadia Code", Consolas, monospace;
+  --glass-bg: rgba(32, 19, 38, 0.92);
+  --glass-border: var(--line);
+  --glass-border-hover: var(--line-strong);
+}
+
+[data-theme="debian-ubuntu"] ::selection { background: var(--accent); color: #241020; }
+[data-theme="debian-ubuntu"] ::-webkit-scrollbar-thumb:hover { background: var(--line-strong); }
+[data-theme="debian-ubuntu"] :focus-visible { outline: 2px solid var(--accent-bright); outline-offset: 3px; }
+[data-theme="debian-ubuntu"] .app::before {
+  background:
+    radial-gradient(ellipse at 95% 0%, rgba(233, 84, 32, 0.14), transparent 55%),
+    radial-gradient(ellipse at 0% 95%, rgba(215, 10, 83, 0.15), transparent 60%),
+    var(--paper);
+}
+[data-theme="debian-ubuntu"] .app::after { background-image: none; }
+[data-theme="debian-ubuntu"] .glass-opaque { background: linear-gradient(150deg, #322039, var(--surface)); }
+[data-theme="debian-ubuntu"] .topbar-inner-scrolled { background: rgba(32, 19, 38, 0.96); }
+[data-theme="debian-ubuntu"] .btn { font-family: var(--font-main); letter-spacing: 0; }
+[data-theme="debian-ubuntu"] .btn-primary {
+  color: #241020;
+  background: var(--accent);
+  border-color: var(--accent);
+  text-shadow: none;
+  box-shadow: 0 4px 14px var(--glow-soft);
+}
+[data-theme="debian-ubuntu"] .btn-primary:hover {
+  background: var(--accent-bright);
+  border-color: var(--accent-bright);
+  box-shadow: 0 6px 20px var(--glow-soft);
+}
+[data-theme="debian-ubuntu"] .brand-mark {
+  background: var(--paper-2);
+  border: 1px solid var(--accent);
+  border-radius: 9px;
+  animation: none;
+  box-shadow: none;
+}
+[data-theme="debian-ubuntu"] .brand-mark::before {
+  content: ">_";
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border: 0;
+  transform: none;
+  color: var(--accent-bright);
+  font: 600 19px var(--font-mono);
+}
+[data-theme="debian-ubuntu"] .brand-mark::after { display: none; }
+[data-theme="debian-ubuntu"] .hero-orb { animation: none; }
+[data-theme="debian-ubuntu"] .hero-title,
+[data-theme="debian-ubuntu"] .present-title { text-shadow: none; letter-spacing: -0.035em; }
+[data-theme="debian-ubuntu"] .forecast-card-code { background: linear-gradient(145deg, #242631, #171720); }
+[data-theme="debian-ubuntu"] .forecast-card-code svg { color: #b4dfa1; }
+[data-theme="debian-ubuntu"] .forecast-card-video { background: linear-gradient(145deg, #482339, #221426); }
+[data-theme="debian-ubuntu"] .forecast-card-video svg { color: var(--debian-bright); }
+[data-theme="debian-ubuntu"] .forecast-card-text { background: linear-gradient(145deg, #392342, #201326); }
+[data-theme="debian-ubuntu"] .forecast-card-link { background: linear-gradient(145deg, #303049, #1c192c); }
+[data-theme="debian-ubuntu"] .forecast-card-link svg { color: #c7b3ff; }
+[data-theme="debian-ubuntu"] .forecast-card-command { background: linear-gradient(145deg, #401a30, #200f21); }
+[data-theme="debian-ubuntu"] .forecast-card-command svg { color: var(--accent-bright); }
+[data-theme="debian-ubuntu"] .forecast-card:hover { box-shadow: 0 8px 24px #0006, 0 0 0 1px var(--accent-ring); }
+[data-theme="debian-ubuntu"] .card-overlay { background: linear-gradient(180deg, transparent 25%, rgba(22, 14, 27, 0.96)); }
+[data-theme="debian-ubuntu"] .card-type { color: var(--accent-bright); border-color: var(--accent-ring); background: var(--paper-2); }
+[data-theme="debian-ubuntu"] .modal-backdrop { background: rgba(14, 6, 19, 0.8); }
+[data-theme="debian-ubuntu"] .weather-codearea { color: var(--accent-bright); }
+[data-theme="debian-ubuntu"] .weather-input:focus { background: var(--paper-2); }
+[data-theme="debian-ubuntu"] .present-code-panel { background: #170e1c; border-color: var(--line-strong); }
+
+/* Current editor: maintain the existing layout and mobile breakpoints. */
+[data-theme="debian-ubuntu"] .workspace-app { --ui-muted: var(--muted); font-family: var(--font-main); }
+[data-theme="debian-ubuntu"] .editor-topbar { border-bottom-color: var(--line-strong); }
+[data-theme="debian-ubuntu"] .workspace-logo { color: var(--accent-bright); background: var(--paper-2); border-color: var(--accent-ring); }
+[data-theme="debian-ubuntu"] .workspace-stage {
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(233, 84, 32, 0.07), transparent 60%),
+    radial-gradient(ellipse at 0% 100%, rgba(215, 10, 83, 0.07), transparent 60%),
+    var(--paper);
+}
+[data-theme="debian-ubuntu"] .slide-preview-canvas {
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(233, 84, 32, 0.13), transparent 65%),
+    radial-gradient(ellipse at 0% 100%, rgba(215, 10, 83, 0.11), transparent 65%),
+    var(--paper);
+}
+[data-theme="debian-ubuntu"] .present-comparison-column:nth-child(2) {
+  border-top-color: var(--debian-bright);
+  background: rgba(215, 10, 83, 0.1);
+}
+[data-theme="debian-ubuntu"] .command-preview pre { background: #110b16; color: var(--ink-soft); border: 1px solid var(--line); }
+
+/* Terminal wipe: opaque from 45% through 60%, covering the 350ms slide swap.
+   The prompt replaces the fallback flame without editing PresentationMode.jsx. */
+[data-theme="debian-ubuntu"] .pokeball-wipe {
+  background: #201326;
+  animation: debianUbuntuWipe 0.76s ease-in-out both;
+}
+[data-theme="debian-ubuntu"] .pokeball-wipe svg { display: none; }
+[data-theme="debian-ubuntu"] .pokeball-wipe::before {
+  content: ">_";
+  display: grid;
+  place-items: center;
+  width: 144px;
+  height: 104px;
+  border: 2px solid var(--accent);
+  border-top: 8px solid var(--accent);
+  border-radius: 12px;
+  color: var(--accent-bright);
+  font: 500 64px/1 var(--font-mono);
+  box-shadow: -12px 12px 0 rgba(215, 10, 83, 0.2);
+}
+@keyframes debianUbuntuWipe {
+  0% { clip-path: inset(0 0 100% 0); }
+  45%, 60% { clip-path: inset(0); }
+  100% { clip-path: inset(100% 0 0 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-theme="debian-ubuntu"] .pokeball-wipe { animation-name: debianUbuntuFade; }
+}
+@keyframes debianUbuntuFade {
+  0%, 100% { opacity: 0; }
+  45%, 60% { opacity: 1; }
+}

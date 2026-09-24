@@ -1,19 +1,8 @@
-import { memo } from 'react';
 import { DndContext, closestCenter, PointerSensor, KeyboardSensor, useSensor, useSensors } from '@dnd-kit/core';
 import { SortableContext, useSortable, arrayMove, sortableKeyboardCoordinates, rectSortingStrategy } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { GripVertical, ImageIcon, Video, Code, FileText, Link2, Terminal } from 'lucide-react';
-
-const typeIcons = { image: ImageIcon, video: Video, code: Code, text: FileText, link: Link2, command: Terminal };
-const Thumbnail = memo(function Thumbnail({ slide }) {
-    const Icon = typeIcons[slide.type] || FileText;
-    return <div className={`slide-thumbnail thumbnail-${slide.type}`} aria-hidden="true">
-        {slide.type === 'image' && slide.image ? <img src={slide.image} alt="" loading="lazy" decoding="async" /> : <>
-            <Icon size={18} /><strong>{slide.title || 'Untitled slide'}</strong>
-            <span className={['code', 'command'].includes(slide.type) ? 'thumbnail-code' : ''}>{slide.code || slide.command || slide.description || slide.linkText || slide.type}</span>
-        </>}
-    </div>;
-});
+import { GripVertical } from 'lucide-react';
+import SlidePreview from './SlidePreview';
 
 function NavigatorItem({ slide, index, selected, onSelect }) {
     const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({ id: slide.id });
@@ -21,9 +10,12 @@ function NavigatorItem({ slide, index, selected, onSelect }) {
         <div className="navigator-item-meta"><span>{String(index + 1).padStart(2, '0')}</span>
             <button ref={setActivatorNodeRef} {...attributes} {...listeners} className="slide-drag-handle" aria-label={`Reorder slide ${index + 1}`} title="Drag to reorder. Keyboard: Space, arrows, Space."><GripVertical size={16} /></button>
         </div>
-        <button className="slide-select" onClick={() => onSelect(slide.id)} aria-label={`Select slide ${index + 1}: ${slide.title || 'Untitled slide'}`} aria-pressed={selected}>
-            <Thumbnail slide={slide} /><span className="navigator-slide-title">{slide.title || 'Untitled slide'}</span><span className="navigator-slide-type">{slide.type}</span>
-        </button>
+        <div className="slide-select">
+            <SlidePreview slide={slide} compact />
+            <button className="navigator-select-button" onClick={() => onSelect(slide.id)} aria-label={`Select slide ${index + 1}: ${slide.title || 'Untitled slide'}`} aria-pressed={selected}>
+                <span className="navigator-slide-title">{slide.title || 'Untitled slide'}</span><span className="navigator-slide-type">{slide.type}</span>
+            </button>
+        </div>
     </li>;
 }
 

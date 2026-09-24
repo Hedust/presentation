@@ -1,0 +1,17 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {"title": "Where do packages come from?", "locale": "en", "quality_profile": "showcase", "animation": "none", "legend": {"mode": "hidden"}},
+  "lanes": [{"id": "source", "label": "Software source"}, {"id": "local", "label": "Your computer"}],
+  "mainPath": ["repository", "apt", "installed"],
+  "nodes": [
+    {"id": "repository", "lane": "source", "col": 0, "width": 184, "height": 80, "type": "database", "label": "Repository", "sublabel": "Packages + version information"},
+    {"id": "apt", "lane": "local", "col": 2, "width": 180, "height": 80, "type": "backend", "label": "APT", "sublabel": "Resolves dependencies", "tag": "sudo apt install tree"},
+    {"id": "installed", "lane": "local", "col": 4, "width": 184, "height": 80, "type": "frontend", "label": "Installed software", "sublabel": "Ready to run", "tag": "tree"}
+  ],
+  "edges": [
+    {"from": "repository", "to": "apt", "label": "Download packages", "role": "main"},
+    {"from": "apt", "to": "installed", "label": "Install", "role": "main"}
+  ],
+  "cards": [{"dot": "amber", "title": "apt update refreshes the package lists", "items": ["It downloads information about available packages, not upgrades to installed software."]}]
+}

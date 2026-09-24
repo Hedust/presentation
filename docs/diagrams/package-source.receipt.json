@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "deliver",
+  "type": "workflow",
+  "input": "C:\\Users\\Hedsut\\Documents\\CodeCool\\presentation\\docs\\diagrams\\package-source.workflow.json",
+  "output": "C:\\Users\\Hedsut\\Documents\\CodeCool\\presentation\\docs\\diagrams\\package-source.html",
+  "specification": {
+    "sha256": "08612d941b0dd9098bcc09f8e26c5ee65445b6ef8efe5569c9f4cd5bbe6ff389",
+    "bytes": 1262
+  },
+  "artifact": {
+    "sha256": "1ea2587d05f8cf315ea02bb1b5d369f06ea4a240a3a8e53c131beffc22fd0a4d",
+    "bytes": 796230
+  },
+  "validation": {
+    "checksPassed": 9,
+    "checkCount": 9,
+    "compositionProfile": "showcase",
+    "compositionStatus": "pass",
+    "errors": 0,
+    "warnings": 0
+  }
+}

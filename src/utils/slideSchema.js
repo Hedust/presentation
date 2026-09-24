@@ -1,0 +1,31 @@
+export const normalizeSlide = (slide, fallbackId = Date.now()) => ({
+  id: (typeof slide?.id === 'string' && slide.id) || (typeof slide?.id === 'number' && Number.isFinite(slide.id)) ? slide.id : fallbackId,
+  title: typeof slide?.title === 'string' && slide.title.trim() ? slide.title : 'Untitled slide',
+  description: typeof slide?.description === 'string' ? slide.description : '',
+  image: typeof slide?.image === 'string' ? slide.image : '',
+  type: ['image', 'video', 'code', 'text', 'link', 'command'].includes(slide?.type) ? slide.type : 'image',
+  code: typeof slide?.code === 'string' ? slide.code : '',
+  linkText: typeof slide?.linkText === 'string' && slide.linkText.trim() ? slide.linkText : 'Open link',
+  href: typeof slide?.href === 'string' ? slide.href : '',
+  notes: typeof slide?.notes === 'string' ? slide.notes : '',
+  command: typeof slide?.command === 'string' ? slide.command : '',
+  cwd: typeof slide?.cwd === 'string' ? slide.cwd : '',
+  appUrl: typeof slide?.appUrl === 'string' ? slide.appUrl : '',
+  terminal: slide?.terminal === true,
+  layout: ['standard', 'title', 'split', 'comparison', 'full-image', 'diagram', 'code-explained'].includes(slide?.layout) ? slide.layout : 'standard',
+  secondaryTitle: typeof slide?.secondaryTitle === 'string' ? slide.secondaryTitle : '',
+  secondaryText: typeof slide?.secondaryText === 'string' ? slide.secondaryText : '',
+})
+
+// Duplicate ids break React keys and drag-and-drop, so regenerate any repeats.
+export const ensureUniqueIds = (slides) => {
+  const seen = new Set();
+  return slides.map((slide, index) => {
+    let { id } = slide;
+    while (seen.has(id)) {
+      id = Date.now() + index + Math.floor(Math.random() * 100000);
+    }
+    seen.add(id);
+    return id === slide.id ? slide : { ...slide, id };
+  });
+};

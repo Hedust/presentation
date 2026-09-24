@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="430" viewBox="0 0 1280 430" role="img" aria-labelledby="title desc">
+  <title id="title">From a package repository to installed software</title>
+  <desc id="desc">A repository stores packages and version information. APT on your computer downloads packages, resolves dependencies and installs the software.</desc>
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#e95420"/></marker></defs>
+  <rect width="1280" height="430" rx="24" fill="#21142b"/>
+  <rect x="456" y="32" width="796" height="362" rx="20" fill="#35233f" stroke="#73567f" stroke-width="2"/>
+  <g font-family="Arial, Helvetica, sans-serif" fill="#fff">
+    <text x="42" y="80" font-size="23" fill="#d8c4df">SOFTWARE SOURCE</text>
+    <text x="484" y="80" font-size="23" fill="#d8c4df">YOUR COMPUTER</text>
+    <rect x="32" y="158" width="290" height="174" rx="16" fill="#432650" stroke="#9877a5" stroke-width="2"/>
+    <text x="177" y="208" text-anchor="middle" font-size="31" font-weight="700">Repository</text>
+    <text x="177" y="252" text-anchor="middle" font-size="22">Packages + version</text>
+    <text x="177" y="282" text-anchor="middle" font-size="22">information</text>
+    <rect x="484" y="158" width="300" height="174" rx="16" fill="#963814" stroke="#f58b58" stroke-width="2"/>
+    <text x="634" y="208" text-anchor="middle" font-size="34" font-weight="700">APT</text>
+    <text x="634" y="252" text-anchor="middle" font-size="22">Resolves dependencies</text>
+    <text x="634" y="293" text-anchor="middle" font-size="19" font-family="Consolas, monospace">sudo apt install tree</text>
+    <rect x="934" y="158" width="290" height="174" rx="16" fill="#244b45" stroke="#78b3a0" stroke-width="2"/>
+    <text x="1079" y="208" text-anchor="middle" font-size="28" font-weight="700">Installed software</text>
+    <text x="1079" y="252" text-anchor="middle" font-size="22">Ready to run</text>
+    <text x="1079" y="293" text-anchor="middle" font-size="22" font-family="Consolas, monospace">tree</text>
+    <text x="402" y="182" text-anchor="middle" font-size="20">Download</text>
+    <text x="402" y="208" text-anchor="middle" font-size="20">packages</text>
+    <text x="859" y="208" text-anchor="middle" font-size="20">Install</text>
+  </g>
+  <g stroke="#e95420" stroke-width="4" fill="none" marker-end="url(#arrow)"><path d="M328 244 H470"/><path d="M790 244 H920"/></g>
+</svg>

@@ -3,6 +3,10 @@ import Navbar from './components/Navbar'
 import EditorWorkspace from './components/EditorWorkspace'
 import { useDeckHistory } from './utils/useDeckHistory'
 import './workspace.css'
+import { normalizeSlide, ensureUniqueIds } from './utils/slideSchema'
+import { useDeckLibrary } from './utils/useDeckLibrary'
+import DeckLibrary from './components/DeckLibrary'
+import PrintDeck from './components/PrintDeck'
 import { getTheme, isValidTheme } from './themes'
 
 // Loaded only when presenting — keeps the syntax highlighter and the
@@ -17,21 +21,6 @@ const defaultSlide = {
   type: 'image'
 }
 
-const normalizeSlide = (slide, fallbackId = Date.now()) => ({
-  id: (typeof slide?.id === 'string' && slide.id) || (typeof slide?.id === 'number' && Number.isFinite(slide.id)) ? slide.id : fallbackId,
-  title: typeof slide?.title === 'string' && slide.title.trim() ? slide.title : 'Untitled slide',
-  description: typeof slide?.description === 'string' ? slide.description : '',
-  image: typeof slide?.image === 'string' ? slide.image : '',
-  type: ['image', 'video', 'code', 'text', 'link', 'command'].includes(slide?.type) ? slide.type : 'image',
-  code: typeof slide?.code === 'string' ? slide.code : '',
-  linkText: typeof slide?.linkText === 'string' && slide.linkText.trim() ? slide.linkText : 'Open link',
-  href: typeof slide?.href === 'string' ? slide.href : '',
-  notes: typeof slide?.notes === 'string' ? slide.notes : '',
-  command: typeof slide?.command === 'string' ? slide.command : '',
-  cwd: typeof slide?.cwd === 'string' ? slide.cwd : '',
-  appUrl: typeof slide?.appUrl === 'string' ? slide.appUrl : '',
-  terminal: slide?.terminal === true,
-})
 
 const getStoredTheme = () => {
   try {
@@ -54,18 +43,6 @@ const getStoredGestureSettings = () => {
   }
 }
 
-// Duplicate ids break React keys and drag-and-drop, so regenerate any repeats.
-const ensureUniqueIds = (slides) => {
-  const seen = new Set();
-  return slides.map((slide, index) => {
-    let { id } = slide;
-    while (seen.has(id)) {
-      id = Date.now() + index + Math.floor(Math.random() * 100000);
-    }
-    seen.add(id);
-    return id === slide.id ? slide : { ...slide, id };
-  });
-};
 
 const getStoredSlides = () => {
   if (typeof window === 'undefined') {
@@ -88,35 +65,47 @@ const getStoredSlides = () => {
   }
 }
 
-function App() {
-  const [initialDeck] = useState(getStoredSlides);
+function readLegacyRecord() {
+  const stored = getStoredSlides();
+  let name = 'Untitled presentation', transitionMode = 'classic', importBackup = null;
+  try {
+    name = localStorage.getItem('deck-name') || name;
+    const transition = localStorage.getItem('deck-transition');
+    if (['classic', 'quick', 'instant'].includes(transition)) transitionMode = transition;
+    const backup = JSON.parse(localStorage.getItem('deck-before-import'));
+    if (Array.isArray(backup)) importBackup = ensureUniqueIds(backup.map((slide, i) => normalizeSlide(slide, i + 1)));
+  } catch { /* The visible deck remains available when a preference is corrupt. */ }
+  return { ...stored, name, theme: getStoredTheme(), transitionMode, importBackup, presenterMinutes: 5, blocked: !!stored.error };
+}
+
+function DeckEditor({ record, onRecordChange, onOpenLibrary, libraryError, legacyProtected }) {
+  const [initialDeck] = useState(() => ({ slides: record.slides, error: record.error || '' }));
   const { slides, update: setSlides, undo, redo, endGroup, canUndo, canRedo } = useDeckHistory(initialDeck.slides);
   const [selectedId, setSelectedId] = useState(initialDeck.slides[0]?.id);
   const selectedSlide = slides.find(slide => slide.id === selectedId) || slides[0];
   const [presentIndex, setPresentIndex] = useState(0);
-  const [deckName, setDeckName] = useState(() => {
-    try { return localStorage.getItem('deck-name') || 'Untitled presentation'; } catch { return 'Untitled presentation'; }
-  });
+  const [deckName, setDeckName] = useState(record.name);
   const [storageError, setStorageError] = useState(initialDeck.error);
   const [savePaused, setSavePaused] = useState(!!initialDeck.error);
-  const [importBackup, setImportBackup] = useState(() => {
-    try {
-      const saved = JSON.parse(localStorage.getItem('deck-before-import'));
-      return Array.isArray(saved) ? ensureUniqueIds(saved.map((slide, i) => normalizeSlide(slide, Date.now() + i))) : null;
-    } catch { return null; }
-  });
+  const [importBackup, setImportBackup] = useState(record.importBackup);
   const [importNotice, setImportNotice] = useState('');
   const slidesRef = useRef(slides);
+  const importReader = useRef(null);
+  useEffect(() => () => { importReader.current?.abort(); }, []);
   useEffect(() => { slidesRef.current = slides; }, [slides]);
 
   const [isPresenting, setIsPresenting] = useState(false)
-  const [theme, setTheme] = useState(getStoredTheme)
+  const [isPrinting, setIsPrinting] = useState(false)
+  const [theme, setTheme] = useState(record.theme)
   const [gesturesEnabled, setGesturesEnabled] = useState(() => getStoredGestureSettings().enabled)
   const [showCameraPreview, setShowCameraPreview] = useState(() => getStoredGestureSettings().showPreview)
-  const [transitionMode, setTransitionMode] = useState(() => {
-    try { return ['classic', 'quick', 'instant'].includes(localStorage.getItem('deck-transition')) ? localStorage.getItem('deck-transition') : 'classic'; }
-    catch { return 'classic'; }
-  });
+  const [transitionMode, setTransitionMode] = useState(record.transitionMode);
+  const [presenterMinutes, setPresenterMinutes] = useState(record.presenterMinutes || 5);
+  const recordId = record.id;
+
+  useEffect(() => {
+    onRecordChange(recordId, { slides, name: deckName, theme, transitionMode, presenterMinutes, importBackup, blocked: savePaused, error: savePaused ? initialDeck.error : '' });
+  }, [onRecordChange, recordId, slides, deckName, theme, transitionMode, presenterMinutes, importBackup, savePaused, initialDeck.error]);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -137,7 +126,7 @@ function App() {
   }, [gesturesEnabled, showCameraPreview]);
 
   useEffect(() => {
-    if (savePaused) return;
+    if (savePaused || legacyProtected) return;
     try {
       localStorage.setItem('sunnyside-slides', JSON.stringify(slides));
       setStorageError('');
@@ -145,7 +134,7 @@ function App() {
       console.error('Failed to save slides:', error);
       setStorageError('Slides could not be saved in this browser. Export your slides before closing the page.');
     }
-  }, [slides, savePaused]);
+  }, [slides, savePaused, legacyProtected]);
 
   useEffect(() => {
     try { localStorage.setItem('deck-transition', transitionMode); } catch { /* preference only */ }
@@ -199,7 +188,7 @@ function App() {
   };
 
   useEffect(() => {
-    if (isPresenting) return;
+    if (isPresenting || isPrinting) return;
     const shortcut = event => {
       if (!(event.ctrlKey || event.metaKey) || event.altKey || event.key.toLowerCase() !== 'z') return;
       const target = event.target;
@@ -209,7 +198,7 @@ function App() {
     };
     window.addEventListener('keydown', shortcut);
     return () => window.removeEventListener('keydown', shortcut);
-  }, [isPresenting, undo, redo]);
+  }, [isPresenting, isPrinting, undo, redo]);
 
   const handleDeckName = value => {
     setDeckName(value);
@@ -233,7 +222,9 @@ function App() {
     const file = event.target.files[0];
     if (!file) return;
 
+    importReader.current?.abort();
     const reader = new FileReader();
+    importReader.current = reader;
     reader.onload = (e) => {
       try {
         const fileContent = e.target?.result;
@@ -247,7 +238,7 @@ function App() {
           setImportBackup(backup);
           try {
             localStorage.setItem('deck-before-import', JSON.stringify(backup));
-            setImportNotice('Import complete. You can undo this import, including after reloading.');
+            setImportNotice('Import complete. Undo import restores the previous slides. Keep a JSON backup if a save warning appears.');
           } catch {
             setImportNotice('Import complete. The previous deck can only be restored until this page closes.');
           }
@@ -276,6 +267,8 @@ function App() {
     try { localStorage.removeItem('deck-before-import'); } catch { /* restored in memory */ }
   };
 
+  if (isPrinting) return <PrintDeck slides={slides} deckName={deckName} theme={theme} onClose={() => setIsPrinting(false)} />;
+
   return (
     <div className={`app ${isPresenting ? '' : 'workspace-app'}`}>
       {isPresenting ? (
@@ -289,6 +282,7 @@ function App() {
             onToggleGestures={() => setGesturesEnabled((on) => !on)}
             showCameraPreview={showCameraPreview}
             transitionMode={transitionMode}
+            presenterMinutes={presenterMinutes}
           />
         </Suspense>
       ) : (
@@ -297,6 +291,8 @@ function App() {
             onAddSlide={handleAddSlide}
             onPresent={() => handlePresent(0)}
             onExport={handleExport}
+            onExportPdf={() => setIsPrinting(true)}
+            onOpenLibrary={onOpenLibrary}
             onImport={handleImport}
             slideCount={slides.length}
             theme={theme}
@@ -307,9 +303,11 @@ function App() {
             onPreviewToggle={() => setShowCameraPreview(visible => !visible)}
             transitionMode={transitionMode}
             onTransitionChange={setTransitionMode}
+            presenterMinutes={presenterMinutes}
+            onPresenterMinutesChange={setPresenterMinutes}
             deckName={deckName}
             onDeckNameChange={handleDeckName}
-            storageError={storageError}
+            storageError={libraryError || storageError}
             canUndo={canUndo}
             canRedo={canRedo}
             onUndo={undo}
@@ -335,6 +333,19 @@ function App() {
       )}
     </div>
   )
+}
+
+function App() {
+  const library = useDeckLibrary(readLegacyRecord);
+  const [libraryOpen, setLibraryOpen] = useState(false);
+  return <>
+    <DeckEditor key={library.activeId} record={library.active} onRecordChange={library.update} libraryError={library.error} legacyProtected={library.legacyProtected} onOpenLibrary={() => setLibraryOpen(true)} />
+    {libraryOpen && <DeckLibrary decks={library.decks} activeId={library.activeId} error={library.error}
+      onClose={() => setLibraryOpen(false)}
+      onSelect={id => { library.select(id); setLibraryOpen(false); }}
+      onCreate={() => { library.create(); setLibraryOpen(false); }}
+      onDuplicate={deck => { library.create(deck); setLibraryOpen(false); }} />}
+  </>;
 }
 
 export default App

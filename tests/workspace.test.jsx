@@ -59,10 +59,11 @@ test('presentation starts at the selected slide, with no command execution in pr
     fireEvent.click(screen.getByRole('button', { name: 'Select slide 2: Demo' }));
     expect(fetchSpy).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: 'Present from here' }));
-    expect(await screen.findByRole('heading', { name: 'Demo' })).toBeTruthy();
+    // PresentationMode is lazy-loaded; cold transforms can exceed the default 1s.
+    expect(await screen.findByRole('heading', { name: 'Demo' }, { timeout: 10000 })).toBeTruthy();
     expect(screen.queryByRole('heading', { name: 'Opening', exact: true })).toBeNull();
     expect(fetchSpy).not.toHaveBeenCalled();
-});
+}, 15000);
 
 test('new slides recover from an empty deck and a fresh edit clears redo', () => {
     localStorage.setItem('sunnyside-slides', '[]'); render(<App />);
