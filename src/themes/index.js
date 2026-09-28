@@ -1,16 +1,10 @@
 import dungeon from './dungeon';
-import studio from './studio';
-import space from './space';
-import debianUbuntu from './debian-ubuntu';
+import { createThemeRegistry } from '../utils/themeRegistry';
 
-// Register every theme here — the theme dropdown in the Navbar
-// and the stored-theme validation both read from this list.
-export const THEMES = {
-    [dungeon.id]: dungeon,
-    [studio.id]: studio,
-    [space.id]: space,
-	[debianUbuntu.id]: debianUbuntu,
-};
+// Drop in a theme module and its scoped CSS; templates are not registered.
+const modules = import.meta.glob(['./*.js', './*/index.js', '!./index.js', '!./_*.js', '!./_*/**'], { eager: true });
+import.meta.glob(['./*.css', './*/*.css', '!./_*.css', '!./_*/**'], { eager: true });
+export const THEMES = createThemeRegistry(Object.fromEntries(Object.entries(modules).map(([path, module]) => [path, module.default])), dungeon);
 
 export const THEME_LIST = Object.values(THEMES);
 

@@ -341,9 +341,12 @@ function App() {
   return <>
     <DeckEditor key={library.activeId} record={library.active} onRecordChange={library.update} libraryError={library.error} legacyProtected={library.legacyProtected} onOpenLibrary={() => setLibraryOpen(true)} />
     {libraryOpen && <DeckLibrary decks={library.decks} activeId={library.activeId} error={library.error}
+      deletedDecks={library.deletedDecks} deletionDisabled={library.legacyProtected}
+      onDelete={library.remove} onUndoDelete={library.undoDelete}
       onClose={() => setLibraryOpen(false)}
       onSelect={id => { library.select(id); setLibraryOpen(false); }}
       onCreate={() => { library.create(); setLibraryOpen(false); }}
+      onOpenFile={deck => { library.openFile(deck); setLibraryOpen(false); }}
       onDuplicate={deck => { library.create(deck); setLibraryOpen(false); }} />}
   </>;
 }
