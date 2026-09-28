@@ -6,6 +6,10 @@
 .library-hint { color: var(--ink-soft); margin: 20px 0; font-size: 12px; }
 .library-warning { color: var(--ink); background: var(--accent-soft); padding: 12px; margin-bottom: 16px; border: 1px solid var(--line-strong); }
 .library-decks { display: grid; gap: 10px; margin: 20px 0; }
+.library-deleted { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; padding: 12px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--accent-soft); }
+.library-deleted span { flex: 1; min-width: 140px; overflow-wrap: anywhere; }
+.library-deleted button { flex-shrink: 0; }
+.library-delete:not(:disabled):hover { color: var(--accent); background: var(--accent-soft); }
 .library-decks article { display: flex; align-items: center; border: 1px solid var(--line); border-radius: 8px; padding: 8px; }
 .library-decks article.active-deck { border-color: var(--accent); background: var(--accent-soft); }
 .library-open { display: flex; align-items: center; flex: 1; gap: 14px; padding: 10px; min-width: 0; text-align: left; border: 0; background: none; color: inherit; }
@@ -14,3 +18,6 @@
 .library-open small { display: block; color: var(--ink-soft); margin-top: 4px; font-size: 10px; }
 .library-open svg { flex-shrink: 0; color: var(--accent); }
 .deck-library .btn { font-family: inherit; font-size: 12px; }
+.project-decks { border-top: 1px solid var(--line-strong); margin-top: 24px; padding-top: 20px; }
+.project-decks h3 { font-size: 17px; }
+.project-decks .library-warning { overflow-wrap: anywhere; }

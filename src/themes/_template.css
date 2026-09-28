@@ -1,0 +1,96 @@
+/* Copy to my-theme.css alongside my-theme.js. Replace every "my-theme"
+   occurrence, including the keyframe name, when choosing another ID.
+   The loader ignores this underscore-prefixed starter.
+   Keep selectors scoped: the editor, audience view and presenter window
+   share these variables. Preserve the existing layout and responsive rules. */
+[data-theme="my-theme"] {
+  color-scheme: dark;
+  --paper: #101923;
+  --paper-2: #16222f;
+  --surface: #1d2c3b;
+  --ink: #f3f7fb;
+  --ink-soft: #c5d5e3;
+  --muted: #a7bacb;
+  --line: #344b60;
+  --line-strong: #58758e;
+  --accent: #7dd3fc;
+  --accent-deep: #38bdf8;
+  --accent-bright: #bae6fd;
+  --accent-soft: rgba(125, 211, 252, 0.12);
+  --accent-ring: rgba(125, 211, 252, 0.45);
+  --glow-soft: rgba(125, 211, 252, 0.12);
+  --glow-strong: rgba(125, 211, 252, 0.24);
+  --text-primary: var(--ink);
+  --text-secondary: var(--ink-soft);
+  --text-muted: var(--muted);
+  --glass-bg: var(--surface);
+  --glass-border: var(--line);
+  --glass-border-hover: var(--line-strong);
+  /* System fonts work without downloads. Put optional @font-face rules in
+     your own CSS; use unique font-family names to avoid theme collisions. */
+  --font-main: "Segoe UI", system-ui, sans-serif;
+  --font-display: "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Cascadia Code", Consolas, monospace;
+}
+
+/* The editor has its own muted text token and UI font defaults. */
+[data-theme="my-theme"] .workspace-app {
+  --ui-muted: var(--muted);
+  font-family: var(--font-main);
+}
+[data-theme="my-theme"] .deck-library,
+[data-theme="my-theme"] .deck-library h2 {
+  font-family: var(--font-main);
+}
+[data-theme="my-theme"] :focus-visible {
+  outline: 2px solid var(--accent-bright);
+  outline-offset: 3px;
+}
+[data-theme="my-theme"] .btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #101923;
+  text-shadow: none;
+  box-shadow: none;
+}
+[data-theme="my-theme"] .btn-primary:hover {
+  background: var(--accent-bright);
+  border-color: var(--accent-bright);
+}
+
+/* Match the editor preview and audience background. The workspace itself
+   retains its panel layout; .app::before styles the audience backdrop. */
+[data-theme="my-theme"] .workspace-stage {
+  background: var(--paper-2);
+}
+[data-theme="my-theme"] .slide-preview-canvas,
+[data-theme="my-theme"] .app::before {
+  background: radial-gradient(ellipse at top right, var(--glow-soft), transparent 65%), var(--paper);
+}
+[data-theme="my-theme"] .app::after { background-image: none; }
+[data-theme="my-theme"] .present-title { text-shadow: none; }
+[data-theme="my-theme"] .present-code-panel {
+  background: var(--paper-2);
+  border-color: var(--line-strong);
+}
+[data-theme="my-theme"] .command-preview pre {
+  background: var(--paper-2);
+  color: var(--ink-soft);
+}
+
+/* Optional classic transition: no PresentationMode.jsx edits needed.
+   Classic lasts 760ms and swaps slides at 350ms. Keep full, opaque coverage
+   from 45% through 60%. Quick uses its own animation; Instant and the
+   system reduced-motion preference skip this wipe entirely. */
+[data-theme="my-theme"] .pokeball-wipe {
+  background: var(--paper-2);
+  animation: my-theme-wipe 0.76s ease-in-out both;
+}
+/* Hide the built-in fallback flame. A scoped ::before can supply a custom
+   emblem without adding an entry to the internal WIPE_EMBLEMS map. */
+[data-theme="my-theme"] .pokeball-wipe svg { display: none; }
+@keyframes my-theme-wipe {
+  0% { clip-path: inset(0 100% 0 0); }
+  45%, 60% { clip-path: inset(0); }
+  100% { clip-path: inset(0 0 0 100%); }
+}

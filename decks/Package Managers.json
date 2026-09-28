@@ -2,7 +2,7 @@
   {
     "id": 1781185722518,
     "title": "Package managers",
-    "description": "Installing and updating software\n\n**A short introduction to APT on Debian and Ubuntu**",
+    "description": "",
     "image": "",
     "type": "text",
     "code": "",
@@ -19,8 +19,8 @@
   },
   {
     "id": "8b8a9e85-0241-47a0-8602-6b4d1221272b",
-    "title": "Software, packaged and managed",
-    "description": "**Install · Update · Remove**\n\nA package contains software and information about its version and dependencies.\n\n**Dependencies** are other packages it needs to work.",
+    "title": "What is a package manager?",
+    "description": "**A tool for installing, updating and removing software.**\n\nA **package** contains a program, its version and its dependencies.\n\n**Dependencies** are other packages the program needs to work.",
     "image": "",
     "type": "text",
     "code": "",
@@ -37,8 +37,8 @@
   },
   {
     "id": 1787560770577,
-    "title": "Less manual work",
-    "description": "- **Install software** from configured repositories\n- **Handle dependencies** automatically\n- **Check for updates** in one place",
+    "title": "Why do we use a package manager?",
+    "description": "- **Simpler installation** without finding each package manually\n- **Automatic dependency handling** for the packages a program needs\n- **Easier updates** through configured repositories",
     "image": "",
     "type": "text",
     "code": "",
@@ -55,7 +55,7 @@
   },
   {
     "id": 1787560803402,
-    "title": "Different systems, similar tools",
+    "title": "Examples by operating system",
     "description": "| Operating system | Package manager |\n| --- | --- |\n| Debian / Ubuntu | APT |\n| Arch Linux | pacman |\n| Windows | WinGet |\n| Windows | Chocolatey |",
     "image": "",
     "type": "text",
@@ -91,8 +91,8 @@
   },
   {
     "id": "947553e9-d1e6-416e-bad9-751b45c3e814",
-    "title": "APT handles the installation",
-    "description": "1. **Find** the package in configured repositories\n2. **Resolve and download** required dependencies\n3. **Install** Debian packages using dpkg",
+    "title": "APT on Debian and Ubuntu",
+    "description": "1. **Read repositories** to find available packages and versions\n2. **Resolve dependencies** required by the selected program\n3. **Install Debian packages** using dpkg\n\nAPT makes everyday package management easier.",
     "image": "",
     "type": "text",
     "code": "",
@@ -109,7 +109,7 @@
   },
   {
     "id": "adbb5f07-f8da-45cb-8b27-5e8fc4ebf2d8",
-    "title": "Four useful APT commands",
+    "title": "Some useful APT commands",
     "description": "| Command | What it does |\n| --- | --- |\n| `sudo apt update` | Refresh package lists |\n| `apt show tree` | Show package information |\n| `sudo apt install tree` | Install tree and its dependencies |\n| `sudo apt upgrade` | Upgrade installed packages |",
     "image": "",
     "type": "text",
@@ -127,8 +127,8 @@
   },
   {
     "id": 1787560855843,
-    "title": "APT in action",
-    "description": "Refresh → Inspect → Install → Run",
+    "title": "DEMO",
+    "description": "Refresh package lists → Inspect `tree` → Install → Check the version → Run `tree`",
     "image": "/media/apt-demo-presentacio-javitott.mp4",
     "type": "video",
     "code": "",
@@ -145,8 +145,8 @@
   },
   {
     "id": 1784810023874,
-    "title": "Thank you",
-    "description": "Questions?",
+    "title": "Thank You for your attention!",
+    "description": "Do you have any questions?",
     "image": "",
     "type": "text",
     "code": "",
