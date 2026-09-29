@@ -4,7 +4,7 @@ import { X, ExternalLink, Play, LoaderCircle, CircleCheck, CircleAlert, Eye, Max
 import Markdown from './Markdown';
 import { waitForApp } from '../utils/waitForApp';
 import { useFullscreen } from '../utils/useFullscreen';
-import { postJson } from '../utils/launcher';
+import { describeCommand, postJson } from '../utils/launcher';
 import { fadeUp } from '../utils/slideMotion';
 
 /* "Command" slide — launches a local command through the dev server's
@@ -160,6 +160,7 @@ const CommandSlide = ({ slide, instant = false, quick = false }) => {
                         className="btn btn-primary present-link-button"
                         onClick={runCommand}
                         disabled={runState === 'running' || !slide.command?.trim()}
+                        title={describeCommand(slide)}
                     >
                         {runState === 'running'
                             ? <LoaderCircle size={18} className="command-spinner" />

@@ -53,6 +53,14 @@ test('classic transitions animate slide content into view', async () => {
     }, { timeout: 3000 });
 });
 
+test('run buttons show the exact command they will launch', () => {
+    const view = render(<PresentationMode slides={[terminal]} onExit={() => {}} />);
+    expect(screen.getByRole('button', { name: 'Run', exact: true }).title).toBe('Runs on this machine: test-command');
+    view.unmount();
+    render(<PresentationMode slides={[{ ...terminal, terminal: false, cwd: 'C:\\demo' }]} onExit={() => {}} />);
+    expect(screen.getByRole('button', { name: 'Run Command' }).title).toBe('Runs on this machine: test-command (in C:\\demo)');
+});
+
 test('the next image slide is preloaded before it is shown', () => {
     const requested = [];
     vi.stubGlobal('Image', class { set src(url) { requested.push(url); } });

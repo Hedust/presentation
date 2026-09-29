@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { Play, CircleCheck, CircleAlert, Maximize, Minimize, Square } from 'lucide-react';
 import { useTerminalSession } from '../utils/useTerminalSession';
 import { useFullscreen } from '../utils/useFullscreen';
+import { describeCommand } from '../utils/launcher';
 
 /* Embedded terminal slide — runs a console program (e.g. a Java project)
    through /api/term/*, streams its output into the slide via SSE, and
@@ -28,7 +29,7 @@ const TerminalCommandSlide = ({ slide }) => {
                             <Square size={13} /> Stop
                         </button>
                     ) : (
-                        <button type="button" className="glass camera-pip-button" onClick={start} disabled={starting || !slide.command?.trim()}>
+                        <button type="button" className="glass camera-pip-button" onClick={start} disabled={starting || !slide.command?.trim()} title={describeCommand(slide)}>
                             <Play size={13} /> {starting ? 'Starting…' : 'Run'}
                         </button>
                     )}
