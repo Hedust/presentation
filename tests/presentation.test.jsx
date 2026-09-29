@@ -41,6 +41,40 @@ test('stream failure exits running state and reports loss of connection', async 
     expect(screen.getByText(/connection|disconnected/i)).toBeTruthy();
 });
 
+test('classic transitions animate slide content into view', async () => {
+    // The slide animations use framer's lightweight `m` components, which stay
+    // at their initial (invisible) state unless LazyMotion provides features.
+    const { container } = render(<PresentationMode slides={[{ id: 1, type: 'text', title: 'Animated', description: 'Body' }]} onExit={() => {}} />);
+    const content = container.querySelector('.presentation-content');
+    expect(content.style.opacity).toBe('0');
+    await waitFor(() => {
+        expect(content.style.opacity).toBe('1');
+        expect(container.querySelector('.present-text-layout > div').style.opacity).toBe('1');
+    }, { timeout: 3000 });
+});
+
+test('run buttons show the exact command they will launch', () => {
+    const view = render(<PresentationMode slides={[terminal]} onExit={() => {}} />);
+    expect(screen.getByRole('button', { name: 'Run', exact: true }).title).toBe('Runs on this machine: test-command');
+    view.unmount();
+    render(<PresentationMode slides={[{ ...terminal, terminal: false, cwd: 'C:\\demo' }]} onExit={() => {}} />);
+    expect(screen.getByRole('button', { name: 'Run Command' }).title).toBe('Runs on this machine: test-command (in C:\\demo)');
+});
+
+test('the next image slide is preloaded before it is shown', () => {
+    const requested = [];
+    vi.stubGlobal('Image', class { set src(url) { requested.push(url); } });
+    render(<PresentationMode transitionMode="instant" slides={[
+        { id: 1, type: 'text', title: 'Intro' },
+        { id: 2, type: 'image', title: 'Photo', image: '/media/photo.jpg' },
+        { id: 3, type: 'video', title: 'Clip', image: '/media/clip.mp4' },
+    ]} onExit={() => {}} />);
+    expect(requested).toEqual(['/media/photo.jpg']);
+    fireEvent.keyDown(window, { key: 'ArrowRight' });
+    // Videos are not preloaded.
+    expect(requested).toEqual(['/media/photo.jpg']);
+});
+
 test('instant transition changes the slide without animation timers', () => {
     const {container}=render(<PresentationMode transitionMode="instant" slides={[
         {id:1,type:'text',title:'First',description:'First content'},
@@ -48,6 +82,6 @@ test('instant transition changes the slide without animation timers', () => {
     ]} onExit={()=>{}} />);
     fireEvent.keyDown(window,{key:'ArrowRight'});
     expect(screen.getByRole('heading',{name:'Second'})).toBeTruthy();
-    expect(container.querySelector('.pokeball-wipe')).toBeNull();
+    expect(container.querySelector('.slide-wipe')).toBeNull();
     expect(container.querySelector('.present-text-layout > div').style.opacity).toBe('1');
 });

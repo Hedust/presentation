@@ -8,11 +8,15 @@ import process from 'node:process'
 // on this machine — a static build has no way to run local commands.
 const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]'])
 const isLocalHost = (value) => LOCAL_HOSTS.has((value || '').replace(/:\d+$/, ''))
+const isLoopbackAddress = (address) => address === '::1' || /^(::ffff:)?127\./.test(address || '')
 
-// Same-origin GETs (e.g. EventSource) send no Origin header, so a missing
-// Origin alone can't be trusted — the Host check is what blocks LAN clients
-// and DNS-rebinding pages when the dev server is exposed via --host.
-const isLocalRequest = (req) => {
+// Host and Origin are client-supplied: with the dev server exposed via
+// --host, a LAN client can simply send "Host: localhost". Only the TCP peer
+// address proves the request comes from this machine. The Host check still
+// blocks DNS-rebinding pages, and the Origin check blocks cross-site pages;
+// same-origin GETs (e.g. EventSource) send no Origin header.
+export const isLocalRequest = (req) => {
+  if (!isLoopbackAddress(req.socket?.remoteAddress)) return false
   if (!isLocalHost(req.headers.host)) return false
   const origin = req.headers.origin
   if (!origin) return true
@@ -33,16 +37,21 @@ const sendJson = (res, status, payload) => {
   res.end(JSON.stringify(payload))
 }
 
+// Parse and validate a { command, cwd } body; the callers turn errors into 400s.
+const readCommandBody = async (req) => {
+  const { command, cwd } = await readJsonBody(req)
+  if (typeof command !== 'string' || !command.trim()) throw new Error('No command provided')
+  if (cwd && !existsSync(cwd)) throw new Error(`Working directory not found: ${cwd}`)
+  return { command, cwd }
+}
+
 /* ── Fire-and-forget launcher (detached, e.g. `start cmd /k ...`) ── */
 const handleRunRequest = async (req, res) => {
   if (req.method !== 'POST') { res.statusCode = 405; return res.end() }
   if (!isLocalRequest(req)) return sendJson(res, 403, { error: 'Local requests only' })
 
   try {
-    const { command, cwd } = await readJsonBody(req)
-    if (typeof command !== 'string' || !command.trim()) return sendJson(res, 400, { error: 'No command provided' })
-    if (cwd && !existsSync(cwd)) return sendJson(res, 400, { error: `Working directory not found: ${cwd}` })
-
+    const { command, cwd } = await readCommandBody(req)
     const child = spawn(command, [], { shell: true, cwd: cwd || undefined, detached: true, stdio: 'ignore' })
     child.on('error', (err) => console.error('[command-runner] spawn failed:', err.message))
     child.unref()
@@ -55,7 +64,7 @@ const handleRunRequest = async (req, res) => {
 }
 
 /* ── Embedded terminal sessions (piped stdio, streamed via SSE) ──── */
-const sessions = new Map() // id -> { child, subscribers: Set<res>, buffer: [], done }
+const sessions = new Map() // id -> { child, stream, done, idleTimer, expiryTimer }
 let nextSessionId = 1
 
 const killSession = (session) => {
@@ -76,10 +85,7 @@ const handleTermRequest = async (req, res) => {
 
   if (url.pathname === '/start' && req.method === 'POST') {
     try {
-      const { command, cwd } = await readJsonBody(req)
-      if (typeof command !== 'string' || !command.trim()) return sendJson(res, 400, { error: 'No command provided' })
-      if (cwd && !existsSync(cwd)) return sendJson(res, 400, { error: `Working directory not found: ${cwd}` })
-
+      const { command, cwd } = await readCommandBody(req)
       const child = spawn(command, [], { shell: true, cwd: cwd || undefined, windowsHide: true, stdio: ['pipe', 'pipe', 'pipe'] })
       const id = String(nextSessionId++)
       const session = { child, done: false, idleTimer: null, expiryTimer: null }
@@ -172,16 +178,14 @@ const dispose = () => {
   sessions.clear()
 }
 
+const mount = (server) => {
+  server.middlewares.use('/api/run', handleRunRequest)
+  server.middlewares.use('/api/term', handleTermRequest)
+  server.httpServer?.once('close', dispose)
+}
+
 export const commandRunner = () => ({
   name: 'command-runner',
-  configureServer(server) {
-    server.middlewares.use('/api/run', handleRunRequest)
-    server.middlewares.use('/api/term', handleTermRequest)
-    server.httpServer?.once('close', dispose)
-  },
-  configurePreviewServer(server) {
-    server.middlewares.use('/api/run', handleRunRequest)
-    server.middlewares.use('/api/term', handleTermRequest)
-    server.httpServer?.once('close', dispose)
-  },
+  configureServer: mount,
+  configurePreviewServer: mount,
 })

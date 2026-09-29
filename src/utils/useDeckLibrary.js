@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ensureUniqueIds, normalizeSlide } from './slideSchema';
+import { normalizeSlide, normalizeSlides } from './slideSchema';
 import { isValidTheme } from '../themes';
 
 const KEY = 'presentation-library';
@@ -19,11 +19,11 @@ function loadLibrary(legacy) {
                 return {
                     id: deck.id, name: typeof deck.name === 'string' ? deck.name : 'Untitled presentation',
                     sourceFile: typeof deck.sourceFile === 'string' && deck.sourceFile ? deck.sourceFile : null,
-                    slides: ensureUniqueIds(deck.slides.map((s, i) => normalizeSlide(s, i + 1))),
+                    slides: normalizeSlides(deck.slides),
                     theme: isValidTheme(deck.theme) ? deck.theme : 'dungeon',
                     transitionMode: ['classic', 'quick', 'instant'].includes(deck.transitionMode) ? deck.transitionMode : 'classic',
                     presenterMinutes: Number.isFinite(deck.presenterMinutes) ? Math.min(240, Math.max(1, deck.presenterMinutes)) : 5,
-                    importBackup: Array.isArray(deck.importBackup) ? ensureUniqueIds(deck.importBackup.map((s, i) => normalizeSlide(s, i + 1))) : null,
+                    importBackup: Array.isArray(deck.importBackup) ? normalizeSlides(deck.importBackup) : null,
                     updatedAt: typeof deck.updatedAt === 'string' ? deck.updatedAt : '',
                 };
             };
@@ -111,7 +111,7 @@ export function useDeckLibrary(legacy) {
             if (existing) {
                 return { ...current, activeId: existing.id, decks: existing.sourceFile ? current.decks : current.decks.map(deck => deck.id === existing.id ? { ...deck, sourceFile: file.path } : deck) };
             }
-            const deck = { ...active, id, name: file.name, slides: ensureUniqueIds(normalized(file.slides)), sourceFile: file.path, importBackup: null, blocked: false, error: '', updatedAt: new Date().toISOString() };
+            const deck = { ...active, id, name: file.name, slides: normalizeSlides(file.slides), sourceFile: file.path, importBackup: null, blocked: false, error: '', updatedAt: new Date().toISOString() };
             return { ...current, activeId: id, decks: [...current.decks, deck] };
         });
     }, []);

@@ -19,8 +19,7 @@ const template = {
     cameraLoading: 'Starting the camera…', // Gesture camera loading status
 };
 
-// These are the fields used by the current interface. The old hero, card
-// and navbar copy/icon settings are not used by the current editor.
+// These are the fields used by the current interface.
 // Omitted optional fields inherit dungeon defaults. Empty strings and null
 // explicitly override defaults, so omit unused settings instead.
 // Slide types and layouts are built into the app, not registered by a theme.

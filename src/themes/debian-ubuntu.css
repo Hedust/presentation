@@ -40,8 +40,6 @@
     var(--paper);
 }
 [data-theme="debian-ubuntu"] .app::after { background-image: none; }
-[data-theme="debian-ubuntu"] .glass-opaque { background: linear-gradient(150deg, #322039, var(--surface)); }
-[data-theme="debian-ubuntu"] .topbar-inner-scrolled { background: rgba(32, 19, 38, 0.96); }
 [data-theme="debian-ubuntu"] .btn { font-family: var(--font-main); letter-spacing: 0; }
 [data-theme="debian-ubuntu"] .btn-primary {
   color: #241020;
@@ -55,42 +53,7 @@
   border-color: var(--accent-bright);
   box-shadow: 0 6px 20px var(--glow-soft);
 }
-[data-theme="debian-ubuntu"] .brand-mark {
-  background: var(--paper-2);
-  border: 1px solid var(--accent);
-  border-radius: 9px;
-  animation: none;
-  box-shadow: none;
-}
-[data-theme="debian-ubuntu"] .brand-mark::before {
-  content: ">_";
-  inset: 0;
-  display: grid;
-  place-items: center;
-  border: 0;
-  transform: none;
-  color: var(--accent-bright);
-  font: 600 19px var(--font-mono);
-}
-[data-theme="debian-ubuntu"] .brand-mark::after { display: none; }
-[data-theme="debian-ubuntu"] .hero-orb { animation: none; }
-[data-theme="debian-ubuntu"] .hero-title,
 [data-theme="debian-ubuntu"] .present-title { text-shadow: none; letter-spacing: -0.035em; }
-[data-theme="debian-ubuntu"] .forecast-card-code { background: linear-gradient(145deg, #242631, #171720); }
-[data-theme="debian-ubuntu"] .forecast-card-code svg { color: #b4dfa1; }
-[data-theme="debian-ubuntu"] .forecast-card-video { background: linear-gradient(145deg, #482339, #221426); }
-[data-theme="debian-ubuntu"] .forecast-card-video svg { color: var(--debian-bright); }
-[data-theme="debian-ubuntu"] .forecast-card-text { background: linear-gradient(145deg, #392342, #201326); }
-[data-theme="debian-ubuntu"] .forecast-card-link { background: linear-gradient(145deg, #303049, #1c192c); }
-[data-theme="debian-ubuntu"] .forecast-card-link svg { color: #c7b3ff; }
-[data-theme="debian-ubuntu"] .forecast-card-command { background: linear-gradient(145deg, #401a30, #200f21); }
-[data-theme="debian-ubuntu"] .forecast-card-command svg { color: var(--accent-bright); }
-[data-theme="debian-ubuntu"] .forecast-card:hover { box-shadow: 0 8px 24px #0006, 0 0 0 1px var(--accent-ring); }
-[data-theme="debian-ubuntu"] .card-overlay { background: linear-gradient(180deg, transparent 25%, rgba(22, 14, 27, 0.96)); }
-[data-theme="debian-ubuntu"] .card-type { color: var(--accent-bright); border-color: var(--accent-ring); background: var(--paper-2); }
-[data-theme="debian-ubuntu"] .modal-backdrop { background: rgba(14, 6, 19, 0.8); }
-[data-theme="debian-ubuntu"] .weather-codearea { color: var(--accent-bright); }
-[data-theme="debian-ubuntu"] .weather-input:focus { background: var(--paper-2); }
 [data-theme="debian-ubuntu"] .present-code-panel { background: #170e1c; border-color: var(--line-strong); }
 
 /* Current editor: maintain the existing layout and mobile breakpoints. */
@@ -117,12 +80,12 @@
 
 /* Terminal wipe: opaque from 45% through 60%, covering the 350ms slide swap.
    The prompt replaces the fallback flame without editing PresentationMode.jsx. */
-[data-theme="debian-ubuntu"] .pokeball-wipe {
+[data-theme="debian-ubuntu"] .slide-wipe {
   background: #201326;
   animation: debianUbuntuWipe 0.76s ease-in-out both;
 }
-[data-theme="debian-ubuntu"] .pokeball-wipe svg { display: none; }
-[data-theme="debian-ubuntu"] .pokeball-wipe::before {
+[data-theme="debian-ubuntu"] .slide-wipe svg { display: none; }
+[data-theme="debian-ubuntu"] .slide-wipe::before {
   content: ">_";
   display: grid;
   place-items: center;
@@ -141,7 +104,7 @@
   100% { clip-path: inset(100% 0 0 0); }
 }
 @media (prefers-reduced-motion: reduce) {
-  [data-theme="debian-ubuntu"] .pokeball-wipe { animation-name: debianUbuntuFade; }
+  [data-theme="debian-ubuntu"] .slide-wipe { animation-name: debianUbuntuFade; }
 }
 @keyframes debianUbuntuFade {
   0%, 100% { opacity: 0; }

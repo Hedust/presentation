@@ -21,6 +21,11 @@ export const normalizeSlide = (slide, fallbackId = Date.now()) => ({
   plannedSeconds: Number.isFinite(slide?.plannedSeconds) && slide.plannedSeconds > 0 ? Math.min(14400, Math.round(slide.plannedSeconds)) : 0,
 })
 
+// Normalize a stored, imported or file deck. `fallbackId(index)` only applies
+// to slides without a valid id of their own; repeated ids are regenerated.
+export const normalizeSlides = (slides, fallbackId = (index) => index + 1) =>
+  ensureUniqueIds(slides.map((slide, index) => normalizeSlide(slide, fallbackId(index))));
+
 // Duplicate ids break React keys and drag-and-drop, so regenerate any repeats.
 export const ensureUniqueIds = (slides) => {
   const seen = new Set();

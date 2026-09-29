@@ -1,7 +1,7 @@
 // @vitest-environment node
 import http from 'node:http';
 import { afterAll, beforeAll, expect, test } from 'vitest';
-import { commandRunner } from '../server/commandRunner';
+import { commandRunner, isLocalRequest } from '../server/commandRunner';
 
 let server, base;
 const handlers = new Map();
@@ -28,6 +28,33 @@ afterAll(async () => {
     for (const id of ids) await post('kill', {id});
     server.closeAllConnections();
     await new Promise(resolve => server.close(resolve));
+});
+
+test('only loopback peers with a local Host and Origin may run commands', () => {
+    const request = (remoteAddress, headers) => ({ socket: { remoteAddress }, headers: { host: 'localhost:5173', ...headers } });
+    expect(isLocalRequest(request('127.0.0.1', {}))).toBe(true);
+    expect(isLocalRequest(request('::ffff:127.0.0.1', { origin: 'http://localhost:5173' }))).toBe(true);
+    expect(isLocalRequest(request('::1', { host: '[::1]:5173' }))).toBe(true);
+    // A LAN client (dev server started with --host) can forge Host, but not its address.
+    expect(isLocalRequest(request('192.168.1.20', {}))).toBe(false);
+    expect(isLocalRequest(request('::ffff:192.168.1.20', { origin: 'http://localhost:5173' }))).toBe(false);
+    expect(isLocalRequest(request(undefined, {}))).toBe(false);
+    // DNS rebinding and cross-site pages in a local browser.
+    expect(isLocalRequest(request('127.0.0.1', { host: 'attacker.example:5173' }))).toBe(false);
+    expect(isLocalRequest(request('127.0.0.1', { origin: 'https://attacker.example' }))).toBe(false);
+    expect(isLocalRequest(request('127.0.0.1', { origin: 'not a url' }))).toBe(false);
+});
+
+test('invalid launch requests are rejected with a reason and nothing runs', async () => {
+    const reject = async (url, body) => {
+        const response = await fetch(url, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(10000)});
+        return [response.status, (await response.json()).error];
+    };
+    const run = base.replace('/api/term', '/api/run');
+    expect(await reject(`${base}/start`, {})).toEqual([400, 'No command provided']);
+    expect(await reject(run, { command: '   ' })).toEqual([400, 'No command provided']);
+    expect(await reject(run, { command: 'echo never', cwd: 'Z:/no/such/dir' })).toEqual([400, 'Working directory not found: Z:/no/such/dir']);
+    expect(await reject(`${base}/start`, { command: 'echo never', cwd: 'Z:/no/such/dir' })).toEqual([400, 'Working directory not found: Z:/no/such/dir']);
 });
 
 test('actual process output is replayed and SSE closes after process exit', async () => {

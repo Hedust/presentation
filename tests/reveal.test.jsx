@@ -1,8 +1,13 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { expect, test, vi } from 'vitest';
+import { beforeAll, expect, test, vi } from 'vitest';
 import PresentationMode from '../src/components/PresentationMode';
 import SlideContent from '../src/components/SlideContent';
 import { normalizeSlide } from '../src/utils/slideSchema';
+
+// Code slides load CodeBlock lazily. Compiling it (with react-syntax-highlighter)
+// took 5-13 s on a busy machine, which made the timed wait below flaky; load it
+// up front so that wait only covers rendering.
+beforeAll(() => import('../src/components/CodeBlock'), 60000);
 
 const sequence = [
     { id: 1, type: 'text', title: 'Steps', description: '- First point\n- Second point', reveal: true },
@@ -24,7 +29,19 @@ test('forward/back navigation reveals bullets before changing slide and restores
     expect(screen.getByRole('heading', { name: 'Next slide' })).toBeTruthy();
     fireEvent.keyDown(window, { key: 'ArrowLeft' });
     expect(screen.getAllByRole('listitem')).toHaveLength(2);
-    expect(container.querySelector('.pokeball-wipe')).toBeNull();
+    expect(container.querySelector('.slide-wipe')).toBeNull();
+});
+
+test('stepping through a deck does not re-register the keyboard listener', () => {
+    const addListener = vi.spyOn(window, 'addEventListener');
+    const keydownListeners = () => addListener.mock.calls.filter(([type]) => type === 'keydown').length;
+    render(<PresentationMode slides={sequence} transitionMode="instant" onExit={() => {}} />);
+    const registered = keydownListeners();
+    fireEvent.keyDown(window, { key: 'ArrowRight' });
+    fireEvent.keyDown(window, { key: 'ArrowRight' });
+    fireEvent.keyDown(window, { key: 'ArrowRight' });
+    expect(screen.getByRole('heading', { name: 'Next slide' })).toBeTruthy();
+    expect(keydownListeners()).toBe(registered);
 });
 
 test('a single slide can advance and undo all its reveal steps without leaving', () => {
@@ -96,9 +113,9 @@ test('classic transitions do not lock or animate within a slide', () => {
     fireEvent.keyDown(window, { key: 'ArrowRight' });
     fireEvent.keyDown(window, { key: 'ArrowRight' });
     expect(screen.getAllByRole('listitem')).toHaveLength(2);
-    expect(container.querySelector('.pokeball-wipe')).toBeNull();
+    expect(container.querySelector('.slide-wipe')).toBeNull();
     fireEvent.keyDown(window, { key: 'ArrowRight' });
-    expect(container.querySelector('.pokeball-wipe')).not.toBeNull();
+    expect(container.querySelector('.slide-wipe')).not.toBeNull();
     act(() => vi.advanceTimersByTime(800));
     vi.useRealTimers();
 });

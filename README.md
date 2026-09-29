@@ -1,6 +1,6 @@
 # Presentation Deck
 
-React + Vite presentation editor with Dungeon, Studio and Space themes. Supports image, video, code, Markdown text, link and local command slides, including an embedded terminal and native-window mirroring.
+React + Vite presentation editor with Dungeon, Studio, Space and Debian / Ubuntu themes. Supports image, video, code, Markdown text, link and local command slides, including an embedded terminal and native-window mirroring.
 
 ## Run locally
 
@@ -19,6 +19,8 @@ npm run preview
 ```
 
 Local command slides need this local server. Publishing only `dist` preserves normal presentation features but cannot execute local programs.
+
+The launcher runs commands only for connections from this computer (loopback addresses), even when the server is exposed with `--host`; other devices can still view the deck. A command slide runs whatever its JSON contains, so hover a **Run** button to see the exact command and working directory before running it, especially in imported decks.
 
 ## Using the editor
 
@@ -56,4 +58,4 @@ npm run build
 npm audit
 ```
 
-Tests cover library migration and independent copies, failed and malformed storage, layout rendering and overflow warnings, static PDF pages and note exclusion, presenter timers and window lifecycle, camera cancellation, worker shutdown, polling, Markdown sanitization, slide types and terminal streaming. Terminal integration tests start harmless Node.js processes and verify output, input and termination. The synthetic browser worker check does not prove live hand recognition or camera/PiP behavior on every device; those still need a manual check on the presenting machine. The browser's final PDF save dialog and native presenter-window appearance also need a check in the browser used for the presentation.
+Tests cover library migration and independent copies, failed and malformed storage, layout rendering and overflow warnings, static PDF pages and note exclusion, presenter timers and window lifecycle, camera cancellation, worker shutdown, polling, Markdown sanitization, slide types, local-only command access and terminal streaming. Terminal integration tests start harmless Node.js processes and verify output, input and termination. The synthetic browser worker check does not prove live hand recognition or camera/PiP behavior on every device; those still need a manual check on the presenting machine. The browser's final PDF save dialog and native presenter-window appearance also need a check in the browser used for the presentation.
