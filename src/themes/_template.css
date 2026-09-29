@@ -82,13 +82,13 @@
    Classic lasts 760ms and swaps slides at 350ms. Keep full, opaque coverage
    from 45% through 60%. Quick uses its own animation; Instant and the
    system reduced-motion preference skip this wipe entirely. */
-[data-theme="my-theme"] .pokeball-wipe {
+[data-theme="my-theme"] .slide-wipe {
   background: var(--paper-2);
   animation: my-theme-wipe 0.76s ease-in-out both;
 }
 /* Hide the built-in fallback flame. A scoped ::before can supply a custom
    emblem without adding an entry to the internal WIPE_EMBLEMS map. */
-[data-theme="my-theme"] .pokeball-wipe svg { display: none; }
+[data-theme="my-theme"] .slide-wipe svg { display: none; }
 @keyframes my-theme-wipe {
   0% { clip-path: inset(0 100% 0 0); }
   45%, 60% { clip-path: inset(0); }

@@ -345,7 +345,7 @@ body {
 .presentation-content > * { pointer-events: auto; }
 
 /* ── Slide transition wipe — a bright torchlight flare ────── */
-.pokeball-wipe {
+.slide-wipe {
   position: absolute;
   inset: 0;
   z-index: 60;
@@ -358,7 +358,7 @@ body {
   background: radial-gradient(circle at 50% 50%, #ffedc8 0%, #ffc06a 40%, #e08a2e 72%, #a35c14 100%);
 }
 
-.pokeball-wipe svg {
+.slide-wipe svg {
   animation: flameRise 0.76s cubic-bezier(0.55, 0, 0.45, 1) both;
   filter: drop-shadow(0 0 26px rgba(92, 46, 8, 0.5));
 }
@@ -959,11 +959,11 @@ body {
 [data-theme="studio"] .present-video { border-color: var(--line); }
 
 /* Studio transition: a clean left-to-right page sweep with the monogram tile. */
-[data-theme="studio"] .pokeball-wipe {
+[data-theme="studio"] .slide-wipe {
   animation-name: wipeSweep;
   background: linear-gradient(105deg, #eafaf4 0%, #b7ead8 45%, #15a085 100%);
 }
-[data-theme="studio"] .pokeball-wipe svg {
+[data-theme="studio"] .slide-wipe svg {
   animation-name: markSpinIn;
   filter: drop-shadow(0 0 22px rgba(6, 57, 46, 0.35));
 }
@@ -1030,11 +1030,11 @@ body {
 [data-theme="space"] .present-code-panel { background: #080d16; }
 
 /* Space transition: a warp gate bursting open with a spinning warp star. */
-[data-theme="space"] .pokeball-wipe {
+[data-theme="space"] .slide-wipe {
   animation-name: wipeWarp;
   background: radial-gradient(circle at 50% 50%, #e6f7ff 0%, #7dd3fc 40%, #38bdf8 72%, #0b4a75 100%);
 }
-[data-theme="space"] .pokeball-wipe svg {
+[data-theme="space"] .slide-wipe svg {
   animation-name: starWarp;
   filter: drop-shadow(0 0 26px rgba(6, 48, 77, 0.5));
 }

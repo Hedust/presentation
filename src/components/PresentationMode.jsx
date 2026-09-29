@@ -47,7 +47,7 @@ const PresentationMode = ({ slides, onExit, initialIndex = 0, theme = 'dungeon',
     const stepCounts = useMemo(() => slides.map(revealCount), [slides]);
     const stepCount = stepCounts[currentIndex] || 0;
     const step = Math.min(revealStep, stepCount);
-    const [pokeballActive, setPokeballActive] = useState(false);
+    const [wipeActive, setWipeActive] = useState(false);
     const [showNotes, setShowNotes] = useState(false);
     const [notesError, setNotesError] = useState('');
     const [presenterWindow, setPresenterWindow] = useState(null);
@@ -175,12 +175,12 @@ const PresentationMode = ({ slides, onExit, initialIndex = 0, theme = 'dungeon',
         navLockedRef.current = true;
         timeoutsRef.current.forEach(clearTimeout);
         timeoutsRef.current = [];
-        if (!quick) setPokeballActive(true);
+        if (!quick) setWipeActive(true);
         // Swap the slide and its reveal state together under the 760ms wipe.
         if (quick) changeSlide();
         else timeoutsRef.current.push(setTimeout(changeSlide, 350));
         // Remove wipe overlay after animation completes
-        timeoutsRef.current.push(setTimeout(() => { setPokeballActive(false); navLockedRef.current = false; timeoutsRef.current = []; }, quick ? 160 : 760));
+        timeoutsRef.current.push(setTimeout(() => { setWipeActive(false); navLockedRef.current = false; timeoutsRef.current = []; }, quick ? 160 : 760));
     }, [currentIndex, slides.length, instant, quick]);
 
     const goToNext = useCallback(() => {
@@ -306,8 +306,8 @@ const PresentationMode = ({ slides, onExit, initialIndex = 0, theme = 'dungeon',
             <div className="app presentation-background" />
 
             {/* Theme-specific transition between slides */}
-            {pokeballActive && (
-                <div className="pokeball-wipe">
+            {wipeActive && (
+                <div className="slide-wipe">
                     <WipeEmblem theme={theme} size={130} />
                 </div>
             )}

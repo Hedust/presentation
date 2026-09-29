@@ -24,7 +24,7 @@ test('forward/back navigation reveals bullets before changing slide and restores
     expect(screen.getByRole('heading', { name: 'Next slide' })).toBeTruthy();
     fireEvent.keyDown(window, { key: 'ArrowLeft' });
     expect(screen.getAllByRole('listitem')).toHaveLength(2);
-    expect(container.querySelector('.pokeball-wipe')).toBeNull();
+    expect(container.querySelector('.slide-wipe')).toBeNull();
 });
 
 test('a single slide can advance and undo all its reveal steps without leaving', () => {
@@ -96,9 +96,9 @@ test('classic transitions do not lock or animate within a slide', () => {
     fireEvent.keyDown(window, { key: 'ArrowRight' });
     fireEvent.keyDown(window, { key: 'ArrowRight' });
     expect(screen.getAllByRole('listitem')).toHaveLength(2);
-    expect(container.querySelector('.pokeball-wipe')).toBeNull();
+    expect(container.querySelector('.slide-wipe')).toBeNull();
     fireEvent.keyDown(window, { key: 'ArrowRight' });
-    expect(container.querySelector('.pokeball-wipe')).not.toBeNull();
+    expect(container.querySelector('.slide-wipe')).not.toBeNull();
     act(() => vi.advanceTimersByTime(800));
     vi.useRealTimers();
 });

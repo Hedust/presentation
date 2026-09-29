@@ -48,6 +48,6 @@ test('instant transition changes the slide without animation timers', () => {
     ]} onExit={()=>{}} />);
     fireEvent.keyDown(window,{key:'ArrowRight'});
     expect(screen.getByRole('heading',{name:'Second'})).toBeTruthy();
-    expect(container.querySelector('.pokeball-wipe')).toBeNull();
+    expect(container.querySelector('.slide-wipe')).toBeNull();
     expect(container.querySelector('.present-text-layout > div').style.opacity).toBe('1');
 });

@@ -80,12 +80,12 @@
 
 /* Terminal wipe: opaque from 45% through 60%, covering the 350ms slide swap.
    The prompt replaces the fallback flame without editing PresentationMode.jsx. */
-[data-theme="debian-ubuntu"] .pokeball-wipe {
+[data-theme="debian-ubuntu"] .slide-wipe {
   background: #201326;
   animation: debianUbuntuWipe 0.76s ease-in-out both;
 }
-[data-theme="debian-ubuntu"] .pokeball-wipe svg { display: none; }
-[data-theme="debian-ubuntu"] .pokeball-wipe::before {
+[data-theme="debian-ubuntu"] .slide-wipe svg { display: none; }
+[data-theme="debian-ubuntu"] .slide-wipe::before {
   content: ">_";
   display: grid;
   place-items: center;
@@ -104,7 +104,7 @@
   100% { clip-path: inset(100% 0 0 0); }
 }
 @media (prefers-reduced-motion: reduce) {
-  [data-theme="debian-ubuntu"] .pokeball-wipe { animation-name: debianUbuntuFade; }
+  [data-theme="debian-ubuntu"] .slide-wipe { animation-name: debianUbuntuFade; }
 }
 @keyframes debianUbuntuFade {
   0%, 100% { opacity: 0; }

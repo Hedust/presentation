@@ -10,7 +10,7 @@ The current interface uses `id`, `label`, `pageTitle` and `cameraLoading`. Missi
 
 The CSS starter covers the current editor, presentation library, slide previews and audience background. It includes `--ui-muted`, monospace fonts and the shared text/glass aliases. Keep selectors under your theme's `[data-theme]`; avoid global `:root`, `body` or unscoped component overrides. Layouts such as comparison, diagrams and code explanations already use shared styles. Themes do not need to register slide types or duplicate those layout rules. Code highlighting and white text over full-image captions have their own colors.
 
-The optional CSS wipe applies to **Classic** transitions only. Keep its duration at 760ms and opaque full coverage between 45% and 60% so the slide change at 350ms stays hidden. **Quick**, **Instant** and reduced-motion behavior are controlled by the app. The starter hides the default flame; use a scoped `.pokeball-wipe::before` for a custom emblem. There is no need to edit `WIPE_EMBLEMS`.
+The optional CSS wipe applies to **Classic** transitions only. Keep its duration at 760ms and opaque full coverage between 45% and 60% so the slide change at 350ms stays hidden. **Quick**, **Instant** and reduced-motion behavior are controlled by the app. The starter hides the default flame; use a scoped `.slide-wipe::before` for a custom emblem. There is no need to edit `WIPE_EMBLEMS`.
 
 The theme appears under **Settings → Theme**. Vite detects additions while `npm run dev` is running; reload if needed. Rebuild production/preview output with `npm run build` after adding or changing a theme. JavaScript theme files must be valid modules; syntax or import errors still need to be corrected before the app can build.
 
