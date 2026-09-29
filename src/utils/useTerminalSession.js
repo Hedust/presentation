@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
+import { postJson } from './launcher';
 
 const ANSI_PATTERN = new RegExp(`${String.fromCharCode(27)}\\[[0-9;]*[A-Za-z]`, 'g');
-const post = (path, body, keepalive = false) => fetch(`/api/term/${path}`, {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), keepalive,
-});
+const post = (path, body, keepalive = false) => postJson(`/api/term/${path}`, body, keepalive);
 const kill = (id) => id ? post('kill', { id }, true).catch(() => {}) : Promise.resolve();
 
 export function useTerminalSession(slide) {

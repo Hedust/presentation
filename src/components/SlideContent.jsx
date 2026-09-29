@@ -4,6 +4,7 @@ import { ExternalLink, Play } from 'lucide-react';
 import Markdown from './Markdown';
 import './slide-layouts.css';
 import { codeStepEnds, imageStages, markdownStepCount } from '../utils/reveal';
+import { fadeUp } from '../utils/slideMotion';
 const CodeBlock = lazy(() => import('./CodeBlock'));
 
 const SlideContent = memo(function SlideContent({ currentSlide, instant = true, quick, commandContent, preview = false, staticMedia = false, revealStep = Infinity }) {
@@ -55,7 +56,7 @@ const SlideContent = memo(function SlideContent({ currentSlide, instant = true, 
         if (currentSlide.type === 'text') {
             return (
                 <div className={`present-text-layout ${layout === 'title' ? 'present-title-layout' : ''}`}>
-                    <Motion.div initial={instant ? false : { opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: instant ? 0 : quick ? 0.12 : 0.8 }}>
+                    <Motion.div {...fadeUp(instant, quick)}>
                         <h1 className="present-title">{currentSlide.title}</h1>
                         <Markdown className="present-description present-description-centered markdown-body" text={currentSlide.description} visibleSteps={textStep} />
                     </Motion.div>
@@ -66,7 +67,7 @@ const SlideContent = memo(function SlideContent({ currentSlide, instant = true, 
         if (currentSlide.type === 'link') {
             return (
                 <div className="present-text-layout">
-                    <Motion.div initial={instant ? false : { opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: instant ? 0 : quick ? 0.12 : 0.8 }} className="present-link-layout">
+                    <Motion.div {...fadeUp(instant, quick)} className="present-link-layout">
                         <h1 className="present-title">{currentSlide.title}</h1>
                         {currentSlide.description?.trim() ? (
                             <Markdown className="present-description present-description-centered markdown-body" text={currentSlide.description} visibleSteps={textStep} />
