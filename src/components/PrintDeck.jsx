@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import SlideContent from './SlideContent';
+import { slideFormat } from '../utils/slideFormat';
 import './print.css';
 
 export default function PrintDeck({ slides, deckName, theme, onClose }) {
@@ -40,8 +41,11 @@ export default function PrintDeck({ slides, deckName, theme, onClose }) {
             <button className="btn btn-primary" disabled={!slides.length || preparing} onClick={print}>{preparing ? 'Preparing images…' : 'Print / Save PDF'}</button>
             {warning && <><p role="alert">{warning}</p><button className="workspace-action" onClick={() => window.print()}>Print without missing images</button></>}
         </header>
-        <div className="print-pages">{slides.map((slide, index) => <section key={slide.id} className="print-slide" aria-label={`PDF page ${index + 1}`}>
-            <div className="slide-preview-canvas"><SlideContent currentSlide={slide} instant preview staticMedia /></div>
-        </section>)}</div>
+        <div className="print-pages">{slides.map((slide, index) => {
+            const format = slideFormat(slide);
+            return <section key={slide.id} className="print-slide" aria-label={`PDF page ${index + 1}`}>
+                <div className={`slide-preview-canvas${format.className}`} style={format.style}><SlideContent currentSlide={slide} instant preview staticMedia /></div>
+            </section>;
+        })}</div>
     </main>;
 }

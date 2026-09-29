@@ -78,6 +78,24 @@
   color: var(--ink-soft);
 }
 
+/* Slide text formatting: Title size, Text size, Alignment and the Markdown
+   toolbar in Slide properties. The controls already use the palette above;
+   adjust the selected alignment and the toolbar here for a custom look. */
+[data-theme="my-theme"] .format-choice:has(input:checked) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+[data-theme="my-theme"] .format-toolbar { background: var(--paper); }
+/* Slide font sizes come from the shared layout rules. If this theme changes
+   them, multiply by the size settings so Title size and Text size still work:
+[data-theme="my-theme"] .present-title {
+  font-size: calc(clamp(2.6rem, 5.5vw, 4.8rem) * var(--slide-title-scale, 1));
+}
+[data-theme="my-theme"] .present-description {
+  font-size: calc(1.5rem * var(--slide-text-scale, 1));
+} */
+
 /* Optional classic transition: no PresentationMode.jsx edits needed.
    Classic lasts 760ms and swaps slides at 350ms. Keep full, opaque coverage
    from 45% through 60%. Quick uses its own animation; Instant and the

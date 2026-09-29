@@ -11,6 +11,7 @@ import { getTheme } from '../themes';
 import PresenterView from './PresenterView';
 import { usePresenterTimer } from '../utils/usePresenterTimer';
 import { revealCount } from '../utils/reveal';
+import { slideFormat } from '../utils/slideFormat';
 
 /* Private tools use a separate window. Share only the audience tab;
    sharing the entire screen can include the private window. */
@@ -310,6 +311,7 @@ const PresentationMode = ({ slides, onExit, initialIndex = 0, theme = 'dungeon',
         );
     }
 
+    const format = slideFormat(currentSlide);
 
     return (
         <div className={`presentation-shell ${controlsVisible ? '' : 'presentation-controls-hidden'}`}>
@@ -418,7 +420,8 @@ const PresentationMode = ({ slides, onExit, initialIndex = 0, theme = 'dungeon',
                         animate={{ opacity: 1, x: 0 }}
                         exit={{ opacity: 0, x: -20 }}
                         transition={{ duration: instant ? 0 : quick ? 0.12 : 0.4, ease: [0.23, 1, 0.32, 1] }}
-                        className={`presentation-content${currentSlide.reveal ? ' presentation-reveal-content' : ''}`}
+                        className={`presentation-content${currentSlide.reveal ? ' presentation-reveal-content' : ''}${format.className}`}
+                        style={format.style}
                         onClick={event => {
                             if (!currentSlide.reveal || ['command', 'video'].includes(currentSlide.type)) return;
                             if (event.target.closest('a, button, input, textarea, select, video, [contenteditable="true"]') || window.getSelection()?.toString()) return;
