@@ -1,8 +1,13 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { expect, test, vi } from 'vitest';
+import { beforeAll, expect, test, vi } from 'vitest';
 import PresentationMode from '../src/components/PresentationMode';
 import SlideContent from '../src/components/SlideContent';
 import { normalizeSlide } from '../src/utils/slideSchema';
+
+// Code slides load CodeBlock lazily. Compiling it (with react-syntax-highlighter)
+// took 5-13 s on a busy machine, which made the timed wait below flaky; load it
+// up front so that wait only covers rendering.
+beforeAll(() => import('../src/components/CodeBlock'), 60000);
 
 const sequence = [
     { id: 1, type: 'text', title: 'Steps', description: '- First point\n- Second point', reveal: true },
@@ -88,16 +93,13 @@ test('image stages step forward/back while the complete view shows the final dia
 test('code groups preserve line positions and reveal any trailing lines', async () => {
     const slide = { id: 4, type: 'code', title: 'Code', code: 'const a = 1;\nconst b = 2;\nconsole.log(a + b);', reveal: true, codeStepEnds: '2' };
     const { container } = render(<PresentationMode slides={[slide]} transitionMode="instant" onExit={() => {}} />);
-    // The highlighter is lazily loaded and can take seconds to compile on a cold
-    // start. The test timeout must exceed this wait, or the wait never gets to run
-    // out: the default 5s test timeout used to fire first.
-    await waitFor(() => expect(container.querySelectorAll('[data-code-line]')).toHaveLength(3), { timeout: 10000 });
+    await waitFor(() => expect(container.querySelectorAll('[data-code-line]')).toHaveLength(3), { timeout: 5000 });
     expect(container.querySelectorAll('[data-code-line][aria-hidden="true"]')).toHaveLength(3);
     fireEvent.keyDown(window, { key: 'ArrowRight' });
     expect(container.querySelectorAll('[data-code-line][aria-hidden="true"]')).toHaveLength(1);
     fireEvent.keyDown(window, { key: 'ArrowRight' });
     expect(container.querySelectorAll('[data-code-line][aria-hidden="true"]')).toHaveLength(0);
-}, 15000);
+});
 
 test('new settings round-trip through normalization and invalid data gets safe defaults', () => {
     const settings = { ...sequence[0], codeStepEnds: '2, 4', imageSteps: ['/media/a.svg'], plannedSeconds: 45 };
