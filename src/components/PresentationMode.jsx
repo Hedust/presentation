@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import { useState, useEffect, useEffectEvent, useRef, useCallback, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { m as Motion, AnimatePresence, LazyMotion, domAnimation, useReducedMotion } from 'framer-motion';
 import { X, StickyNote, Camera, PictureInPicture2 } from 'lucide-react';
@@ -196,33 +196,36 @@ const PresentationMode = ({ slides, onExit, initialIndex = 0, theme = 'dungeon',
     const canGoNext = step < stepCount || currentIndex < slides.length - 1;
     const canGoPrevious = step > 0 || currentIndex > 0;
 
-    useEffect(() => {
-        const handleKeyDown = (e) => {
-            // Don't hijack keys while typing into an embedded input (e.g. the terminal).
-            const tag = e.target?.tagName;
-            if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target?.isContentEditable) return;
-            if (e.key === ' ' && (tag === 'BUTTON' || tag === 'A')) return;
-            if (e.key === 'ArrowRight' || e.key === ' ') {
-                e.preventDefault();
-                goToNext();
-            } else if (e.key === 'ArrowLeft') {
-                e.preventDefault();
-                goToPrev();
-            } else if (e.key === 'Escape') {
-                // While the embedded app is fullscreen, Esc only leaves fullscreen —
-                // it must not also close the whole presentation.
-                if (document.fullscreenElement) return;
-                onExit();
-            } else if (e.key === 'n' || e.key === 'N') {
-                toggleNotes();
-            } else if (e.key === 'c' || e.key === 'C') {
-                onToggleGestures?.();
-            }
-        };
+    // Effect Events see the latest navigation state, so the keyboard listeners
+    // are registered once instead of after every step and parent render.
+    const handleKeyDown = useEffectEvent((e) => {
+        // Don't hijack keys while typing into an embedded input (e.g. the terminal).
+        const tag = e.target?.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target?.isContentEditable) return;
+        if (e.key === ' ' && (tag === 'BUTTON' || tag === 'A')) return;
+        if (e.key === 'ArrowRight' || e.key === ' ') {
+            e.preventDefault();
+            goToNext();
+        } else if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            goToPrev();
+        } else if (e.key === 'Escape') {
+            // While the embedded app is fullscreen, Esc only leaves fullscreen —
+            // it must not also close the whole presentation.
+            if (document.fullscreenElement) return;
+            onExit();
+        } else if (e.key === 'n' || e.key === 'N') {
+            toggleNotes();
+        } else if (e.key === 'c' || e.key === 'C') {
+            onToggleGestures?.();
+        }
+    });
 
-        window.addEventListener('keydown', handleKeyDown);
-        return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [goToNext, goToPrev, onExit, onToggleGestures, toggleNotes]);
+    useEffect(() => {
+        const listener = (event) => handleKeyDown(event);
+        window.addEventListener('keydown', listener);
+        return () => window.removeEventListener('keydown', listener);
+    }, []);
 
     const { status: cameraStatus, activeGesture } = useHandGestures({
         enabled: gesturesEnabled,
@@ -269,21 +272,23 @@ const PresentationMode = ({ slides, onExit, initialIndex = 0, theme = 'dungeon',
     const currentSlide = slides[safeIndex];
 
     // Keyboard navigation also works when the private window has focus.
+    const handlePresenterKeyDown = useEffectEvent((event) => {
+        if (['INPUT', 'TEXTAREA', 'SELECT'].includes(event.target?.tagName) || event.target?.isContentEditable) return;
+        if (event.key === ' ' && ['BUTTON', 'A'].includes(event.target?.tagName)) return;
+        if (event.key === 'ArrowRight' || event.key === 'ArrowLeft' || event.key === ' ') {
+            event.preventDefault();
+            if (event.key === 'ArrowLeft') goToPrev();
+            else goToNext();
+        }
+    });
+
     useEffect(() => {
         if (!presenterWindow) return;
         const { win } = presenterWindow;
-        const navigate = (event) => {
-            if (['INPUT', 'TEXTAREA', 'SELECT'].includes(event.target?.tagName) || event.target?.isContentEditable) return;
-            if (event.key === ' ' && ['BUTTON', 'A'].includes(event.target?.tagName)) return;
-            if (event.key === 'ArrowRight' || event.key === 'ArrowLeft' || event.key === ' ') {
-                event.preventDefault();
-                if (event.key === 'ArrowLeft') goToPrev();
-                else goToNext();
-            }
-        };
+        const navigate = (event) => handlePresenterKeyDown(event);
         win.addEventListener('keydown', navigate);
         return () => win.removeEventListener('keydown', navigate);
-    }, [presenterWindow, goToPrev, goToNext]);
+    }, [presenterWindow]);
 
     if (!currentSlide) {
         return (

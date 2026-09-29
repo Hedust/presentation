@@ -27,6 +27,18 @@ test('forward/back navigation reveals bullets before changing slide and restores
     expect(container.querySelector('.slide-wipe')).toBeNull();
 });
 
+test('stepping through a deck does not re-register the keyboard listener', () => {
+    const addListener = vi.spyOn(window, 'addEventListener');
+    const keydownListeners = () => addListener.mock.calls.filter(([type]) => type === 'keydown').length;
+    render(<PresentationMode slides={sequence} transitionMode="instant" onExit={() => {}} />);
+    const registered = keydownListeners();
+    fireEvent.keyDown(window, { key: 'ArrowRight' });
+    fireEvent.keyDown(window, { key: 'ArrowRight' });
+    fireEvent.keyDown(window, { key: 'ArrowRight' });
+    expect(screen.getByRole('heading', { name: 'Next slide' })).toBeTruthy();
+    expect(keydownListeners()).toBe(registered);
+});
+
 test('a single slide can advance and undo all its reveal steps without leaving', () => {
     render(<PresentationMode slides={[sequence[0]]} transitionMode="instant" onExit={() => {}} />);
     fireEvent.click(screen.getByRole('button', { name: 'Next step' }));
