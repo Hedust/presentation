@@ -1,5 +1,12 @@
 import { expect, test } from 'vitest';
-import { normalizeSlides } from '../src/utils/slideSchema';
+import { normalizeSlide, normalizeSlides } from '../src/utils/slideSchema';
+
+test('text formatting survives normalization and unknown values fall back to the layout defaults', () => {
+    expect(normalizeSlide({ titleSize: 'xlarge', textSize: 'small', textAlign: 'justify' })).toMatchObject({ titleSize: 'xlarge', textSize: 'small', textAlign: 'justify' });
+    expect(normalizeSlide({})).toMatchObject({ titleSize: 'normal', textSize: 'normal', textAlign: 'auto' });
+    expect(normalizeSlide({ titleSize: 'huge', textSize: 2, textAlign: 'middle' })).toMatchObject({ titleSize: 'normal', textSize: 'normal', textAlign: 'auto' });
+    expect(normalizeSlide({ titleSize: 'constructor', textSize: 'toString', textAlign: 'constructor' })).toMatchObject({ titleSize: 'normal', textSize: 'normal', textAlign: 'auto' });
+});
 
 test('normalizeSlides keeps valid ids, replaces invalid ones and regenerates repeats', () => {
     const slides = normalizeSlides([

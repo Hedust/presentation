@@ -65,8 +65,8 @@
 .stage-preview-wrap { margin: auto 0; padding-block: 42px; }
 .slide-preview { width: 100%; aspect-ratio: 16 / 9; position: relative; overflow: hidden; border-radius: 5px; background: var(--paper); box-shadow: 0 15px 50px #0003, 0 0 0 1px var(--line-strong); }
 .slide-preview-canvas { width: 1280px; height: 720px; padding: 64px; transform-origin: top left; display: flex; align-items: center; justify-content: center; overflow: hidden; font-family: var(--font-main); color: var(--ink); background: radial-gradient(ellipse at top right, var(--accent-soft), transparent 65%), var(--paper); }
-.slide-preview-canvas .present-title { font-size: 64px; }
-.slide-preview-canvas .present-description { font-size: 26px; }
+.slide-preview-canvas .present-title { font-size: calc(64px * var(--slide-title-scale, 1)); }
+.slide-preview-canvas .present-description { font-size: calc(26px * var(--slide-text-scale, 1)); }
 .slide-preview-canvas .present-image { max-height: 480px; }
 .slide-preview-canvas .present-image-layout:not(.present-image-layout-stacked) { grid-template-columns: .9fr 1.1fr; text-align: left; }
 .slide-preview-canvas .present-code-panel { max-height: 480px; }
@@ -89,6 +89,16 @@
 .inspector-field textarea { resize: vertical; min-height: 80px; }
 .inspector-field input::placeholder, .inspector-field textarea::placeholder { color: var(--ui-muted); opacity: .8; }
 .inspector-field .code-field { font-family: var(--font-mono); font-size: 11px; }
+/* Slide text formatting: theme tokens only, so every theme styles these. */
+.inspector-format { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); column-gap: 12px; }
+.inspector-align { min-width: 0; border: 0; padding: 0; margin: 0 0 20px; }
+.inspector-align legend { padding: 0; font-size: 11px; font-weight: 600; color: var(--ink-soft); }
+.format-choices { display: flex; gap: 4px; margin-top: 8px; }
+.format-choice { position: relative; flex: 1; display: inline-flex; align-items: center; justify-content: center; min-height: 34px; padding: 0 6px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--paper); color: var(--ink-soft); font-size: 11px; font-weight: 600; cursor: pointer; }
+.format-choice input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.format-choice:hover { background: var(--accent-soft); color: var(--ink); }
+.format-choice:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); color: var(--ink); }
+.format-choice:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
 .media-picker { margin-bottom: 20px; }
 .media-picker-open { width: 100%; border-color: var(--line-strong); background: var(--accent-soft); }
 .media-picker-list { margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; }

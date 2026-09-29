@@ -411,7 +411,9 @@ body {
 .present-title {
   font-family: var(--font-display);
   font-weight: 600;
-  font-size: clamp(2.4rem, 5vw, 4.4rem);
+  /* --slide-title-scale / --slide-text-scale: Title size and Text size in
+     Slide properties. Every slide font size below multiplies by them. */
+  font-size: calc(clamp(2.4rem, 5vw, 4.4rem) * var(--slide-title-scale, 1));
   line-height: 1.1;
   letter-spacing: 0;
   overflow-wrap: break-word;
@@ -421,7 +423,7 @@ body {
 }
 
 .present-description {
-  font-size: 1.45rem;
+  font-size: calc(1.45rem * var(--slide-text-scale, 1));
   line-height: 1.65;
   color: var(--text-secondary);
   max-width: 56ch;
@@ -563,7 +565,7 @@ body {
 .present-app-title {
   font-family: var(--font-display);
   font-weight: 600;
-  font-size: 1.5rem;
+  font-size: calc(1.5rem * var(--slide-title-scale, 1));
   color: var(--ink);
 }
 
@@ -695,7 +697,7 @@ body {
 }
 
 .present-video-overlay .present-title {
-  font-size: clamp(1.6rem, 3vw, 2.6rem);
+  font-size: calc(clamp(1.6rem, 3vw, 2.6rem) * var(--slide-title-scale, 1));
   margin-bottom: 0;
   color: #fff;
   text-shadow: 0 2px 18px rgba(0, 0, 0, 0.8);

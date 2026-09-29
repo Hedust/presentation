@@ -1,8 +1,14 @@
-import { Copy, Trash2, ChevronUp, ChevronDown } from 'lucide-react';
+import { useId } from 'react';
+import { Copy, Trash2, ChevronUp, ChevronDown, AlignLeft, AlignCenter, AlignRight, AlignJustify } from 'lucide-react';
 import MediaPicker from './MediaPicker';
 import RevealSettings from './RevealSettings';
+import { hasBodyText } from '../utils/slideFormat';
+
+const SIZE_CHOICES = [['small', 'Small'], ['normal', 'Normal'], ['large', 'Large'], ['xlarge', 'Extra large']];
+const ALIGN_CHOICES = [['auto', 'Auto'], ['left', 'Align left', AlignLeft], ['center', 'Align center', AlignCenter], ['right', 'Align right', AlignRight], ['justify', 'Justify', AlignJustify]];
 
 export default function SlideInspector({ slide, onChange, onEndEdit, onDuplicate, onDelete, onMove, index, count }) {
+    const alignName = useId();
     const layouts = { text: [['title', 'Title'], ['comparison', 'Comparison']], image: [['split', 'Split'], ['full-image', 'Full image'], ['diagram', 'Diagram']], code: [['code-explained', 'Code explained']] };
     const choices = [['standard', 'Standard'], ...(layouts[slide.type] || [])];
     const activeLayout = choices.some(([value]) => value === slide.layout) ? slide.layout : 'standard';
@@ -13,6 +19,10 @@ export default function SlideInspector({ slide, onChange, onEndEdit, onDuplicate
             <Tag {...props} value={slide[name] || ''} onChange={e => onChange(name, e.target.value)} onBlur={onEndEdit} />
         </label>;
     };
+    const sizeField = (name, label) => <label className="inspector-field"><span>{label}</span><select value={slide[name] || 'normal'} onChange={e => onChange(name, e.target.value)} onBlur={onEndEdit}>
+        {SIZE_CHOICES.map(([value, text]) => <option key={value} value={value}>{text}</option>)}
+    </select></label>;
+    const bodyText = hasBodyText(slide);
     return <aside className="workspace-inspector" aria-label="Slide properties">
         <div className="panel-heading"><h2>Slide properties</h2><span>{index + 1} / {count}</span></div>
         <div className="inspector-actions">
@@ -28,6 +38,19 @@ export default function SlideInspector({ slide, onChange, onEndEdit, onDuplicate
         <label className="inspector-field"><span>Layout</span><select value={activeLayout} onChange={e => onChange('layout', e.target.value)} onBlur={onEndEdit}>
             {choices.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
         </select></label>
+        <div className="inspector-format">
+            {sizeField('titleSize', 'Title size')}
+            {bodyText && sizeField('textSize', 'Text size')}
+        </div>
+        {bodyText && <fieldset className="inspector-align">
+            <legend>Alignment</legend>
+            <div className="format-choices">
+                {ALIGN_CHOICES.map(([value, label, Icon]) => <label key={value} className="format-choice" title={Icon ? label : 'Follow the layout'}>
+                    <input type="radio" name={alignName} value={value} checked={(slide.textAlign || 'auto') === value} aria-label={Icon ? label : undefined} onChange={() => { onEndEdit?.(); onChange('textAlign', value); onEndEdit?.(); }} />
+                    {Icon ? <Icon size={16} aria-hidden="true" /> : label}
+                </label>)}
+            </div>
+        </fieldset>}
         {field('title', 'Title', { placeholder: 'Untitled slide' })}
         {field('description', 'Description', { multiline: true, rows: 5, placeholder: 'Markdown supported: **bold**, lists, links…' })}
         {['image', 'video'].includes(slide.type) && <>
