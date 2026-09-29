@@ -45,6 +45,18 @@ test('only loopback peers with a local Host and Origin may run commands', () => 
     expect(isLocalRequest(request('127.0.0.1', { origin: 'not a url' }))).toBe(false);
 });
 
+test('invalid launch requests are rejected with a reason and nothing runs', async () => {
+    const reject = async (url, body) => {
+        const response = await fetch(url, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(10000)});
+        return [response.status, (await response.json()).error];
+    };
+    const run = base.replace('/api/term', '/api/run');
+    expect(await reject(`${base}/start`, {})).toEqual([400, 'No command provided']);
+    expect(await reject(run, { command: '   ' })).toEqual([400, 'No command provided']);
+    expect(await reject(run, { command: 'echo never', cwd: 'Z:/no/such/dir' })).toEqual([400, 'Working directory not found: Z:/no/such/dir']);
+    expect(await reject(`${base}/start`, { command: 'echo never', cwd: 'Z:/no/such/dir' })).toEqual([400, 'Working directory not found: Z:/no/such/dir']);
+});
+
 test('actual process output is replayed and SSE closes after process exit', async () => {
     const {id}=await post('start',{command:'node -e "console.log(\'runner-output\')"'});
     const response=await fetch(`${base}/stream?id=${id}`,{signal:AbortSignal.timeout(10000)});
