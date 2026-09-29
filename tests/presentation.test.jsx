@@ -53,6 +53,20 @@ test('classic transitions animate slide content into view', async () => {
     }, { timeout: 3000 });
 });
 
+test('the next image slide is preloaded before it is shown', () => {
+    const requested = [];
+    vi.stubGlobal('Image', class { set src(url) { requested.push(url); } });
+    render(<PresentationMode transitionMode="instant" slides={[
+        { id: 1, type: 'text', title: 'Intro' },
+        { id: 2, type: 'image', title: 'Photo', image: '/media/photo.jpg' },
+        { id: 3, type: 'video', title: 'Clip', image: '/media/clip.mp4' },
+    ]} onExit={() => {}} />);
+    expect(requested).toEqual(['/media/photo.jpg']);
+    fireEvent.keyDown(window, { key: 'ArrowRight' });
+    // Videos are not preloaded.
+    expect(requested).toEqual(['/media/photo.jpg']);
+});
+
 test('instant transition changes the slide without animation timers', () => {
     const {container}=render(<PresentationMode transitionMode="instant" slides={[
         {id:1,type:'text',title:'First',description:'First content'},

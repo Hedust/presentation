@@ -271,6 +271,13 @@ const PresentationMode = ({ slides, onExit, initialIndex = 0, theme = 'dungeon',
     const safeIndex = clampIndex(currentIndex, slides.length);
     const currentSlide = slides[safeIndex];
 
+    // Warm the cache with the next image slide (it opens on its first stage,
+    // slide.image) so the picture doesn't pop in after the transition.
+    const nextImage = slides[safeIndex + 1]?.type === 'image' ? slides[safeIndex + 1].image : '';
+    useEffect(() => {
+        if (nextImage) new Image().src = nextImage;
+    }, [nextImage]);
+
     // Keyboard navigation also works when the private window has focus.
     const handlePresenterKeyDown = useEffectEvent((event) => {
         if (['INPUT', 'TEXTAREA', 'SELECT'].includes(event.target?.tagName) || event.target?.isContentEditable) return;
