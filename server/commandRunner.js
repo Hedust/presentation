@@ -8,11 +8,15 @@ import process from 'node:process'
 // on this machine — a static build has no way to run local commands.
 const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]'])
 const isLocalHost = (value) => LOCAL_HOSTS.has((value || '').replace(/:\d+$/, ''))
+const isLoopbackAddress = (address) => address === '::1' || /^(::ffff:)?127\./.test(address || '')
 
-// Same-origin GETs (e.g. EventSource) send no Origin header, so a missing
-// Origin alone can't be trusted — the Host check is what blocks LAN clients
-// and DNS-rebinding pages when the dev server is exposed via --host.
-const isLocalRequest = (req) => {
+// Host and Origin are client-supplied: with the dev server exposed via
+// --host, a LAN client can simply send "Host: localhost". Only the TCP peer
+// address proves the request comes from this machine. The Host check still
+// blocks DNS-rebinding pages, and the Origin check blocks cross-site pages;
+// same-origin GETs (e.g. EventSource) send no Origin header.
+export const isLocalRequest = (req) => {
+  if (!isLoopbackAddress(req.socket?.remoteAddress)) return false
   if (!isLocalHost(req.headers.host)) return false
   const origin = req.headers.origin
   if (!origin) return true
