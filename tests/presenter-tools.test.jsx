@@ -112,3 +112,23 @@ test('session time continues while the private window is closed', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Toggle presenter notes' }));
     expect(privateView.getByLabelText('Elapsed time').textContent).toBe('00:30');
 });
+
+test('private step controls and keyboard stay synchronized without revealing notes or timings to the audience', () => {
+    const { popup, privateView } = openPresenter({ slides: [
+        { id: 1, type: 'text', title: 'Steps', description: '- One\n- Two', reveal: true, notes: '**PRIVATE NOTES**', plannedSeconds: 30 },
+        { id: 2, type: 'text', title: 'End' },
+    ] });
+    expect(screen.queryAllByRole('listitem')).toHaveLength(0);
+    expect(privateView.getByLabelText('Planned for this slide').textContent).toBe('00:30');
+    fireEvent.click(privateView.getByRole('button', { name: 'Next step' }));
+    expect(screen.getAllByRole('listitem')).toHaveLength(1);
+    expect(within(privateView.getByRole('region', { name: 'Current slide' })).getAllByRole('listitem')).toHaveLength(1);
+    act(() => popup.dispatchEvent(new KeyboardEvent('keydown', { key: ' ' })));
+    expect(screen.getAllByRole('listitem')).toHaveLength(2);
+    fireEvent.click(privateView.getByRole('button', { name: 'Previous step' }));
+    expect(screen.getAllByRole('listitem')).toHaveLength(1);
+    fireEvent.change(privateView.getByLabelText('Jump to slide'), { target: { value: '0' } });
+    expect(screen.queryAllByRole('listitem')).toHaveLength(0);
+    expect(screen.queryByText('PRIVATE NOTES')).toBeNull();
+    expect(screen.queryByLabelText('Pace')).toBeNull();
+});

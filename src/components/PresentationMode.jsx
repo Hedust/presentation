@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { motion as Motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { X, ExternalLink, StickyNote, Camera, PictureInPicture2, Play, LoaderCircle, CircleCheck, CircleAlert, Eye, Maximize, Minimize, Square, AppWindow } from 'lucide-react';
@@ -10,6 +10,7 @@ import { getTheme } from '../themes';
 import { useTerminalSession } from '../utils/useTerminalSession';
 import PresenterView from './PresenterView';
 import { usePresenterTimer } from '../utils/usePresenterTimer';
+import { revealCount } from '../utils/reveal';
 
 const PresentMarkSVG = ({ size = 150 }) => (
     <svg width={size} height={size} viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
@@ -388,13 +389,17 @@ const clampIndex = (index, length) => {
 
 const PresentationMode = ({ slides, onExit, initialIndex = 0, theme = 'dungeon', gesturesEnabled = false, onToggleGestures, showCameraPreview = true, transitionMode = 'classic', presenterMinutes = 5 }) => {
     const [currentIndex, setCurrentIndex] = useState(() => clampIndex(initialIndex, slides.length));
+    const [revealStep, setRevealStep] = useState(0);
+    const stepCounts = useMemo(() => slides.map(revealCount), [slides]);
+    const stepCount = stepCounts[currentIndex] || 0;
+    const step = Math.min(revealStep, stepCount);
     const [pokeballActive, setPokeballActive] = useState(false);
     const [showNotes, setShowNotes] = useState(false);
     const [notesError, setNotesError] = useState('');
     const [presenterWindow, setPresenterWindow] = useState(null);
     const notesWindowOpen = !!presenterWindow;
     const [controlsVisible, setControlsVisible] = useState(true);
-    const presenterTimer = usePresenterTimer(presenterMinutes);
+    const presenterTimer = usePresenterTimer(presenterMinutes, slides[currentIndex]?.id);
     const [pipActive, setPipActive] = useState(false);
     const videoRef = useRef(null);
     const timeoutsRef = useRef([]);
@@ -507,21 +512,35 @@ const PresentationMode = ({ slides, onExit, initialIndex = 0, theme = 'dungeon',
         };
     }, []);
 
-    const triggerNav = useCallback((newIndex) => {
+    const triggerNav = useCallback((newIndex, entryStep = 0) => {
         if (navLockedRef.current) return;
         const clamped = clampIndex(newIndex, slides.length);
-        if (clamped === currentIndex) return;
-        if (instant) { setCurrentIndex(clamped); return; }
+        if (clamped === currentIndex) { setRevealStep(entryStep); return; }
+        const changeSlide = () => { setCurrentIndex(clamped); setRevealStep(entryStep); };
+        if (instant) { changeSlide(); return; }
         navLockedRef.current = true;
         timeoutsRef.current.forEach(clearTimeout);
         timeoutsRef.current = [];
         if (!quick) setPokeballActive(true);
-        // Swap content at the midpoint of the animation (350ms into 700ms total)
-        if (quick) setCurrentIndex(clamped);
-        else timeoutsRef.current.push(setTimeout(() => setCurrentIndex(clamped), 350));
+        // Swap the slide and its reveal state together under the 760ms wipe.
+        if (quick) changeSlide();
+        else timeoutsRef.current.push(setTimeout(changeSlide, 350));
         // Remove wipe overlay after animation completes
         timeoutsRef.current.push(setTimeout(() => { setPokeballActive(false); navLockedRef.current = false; timeoutsRef.current = []; }, quick ? 160 : 760));
     }, [currentIndex, slides.length, instant, quick]);
+
+    const goToNext = useCallback(() => {
+        if (navLockedRef.current) return;
+        if (step < stepCount) setRevealStep(value => Math.min(value + 1, stepCount));
+        else if (currentIndex < slides.length - 1) triggerNav(currentIndex + 1);
+    }, [step, stepCount, currentIndex, slides.length, triggerNav]);
+    const goToPrev = useCallback(() => {
+        if (navLockedRef.current) return;
+        if (step > 0) setRevealStep(value => Math.max(0, value - 1));
+        else if (currentIndex > 0) triggerNav(currentIndex - 1, stepCounts[currentIndex - 1]);
+    }, [step, currentIndex, stepCounts, triggerNav]);
+    const canGoNext = step < stepCount || currentIndex < slides.length - 1;
+    const canGoPrevious = step > 0 || currentIndex > 0;
 
     useEffect(() => {
         const handleKeyDown = (e) => {
@@ -531,9 +550,10 @@ const PresentationMode = ({ slides, onExit, initialIndex = 0, theme = 'dungeon',
             if (e.key === ' ' && (tag === 'BUTTON' || tag === 'A')) return;
             if (e.key === 'ArrowRight' || e.key === ' ') {
                 e.preventDefault();
-                triggerNav(currentIndex + 1);
+                goToNext();
             } else if (e.key === 'ArrowLeft') {
-                triggerNav(currentIndex - 1);
+                e.preventDefault();
+                goToPrev();
             } else if (e.key === 'Escape') {
                 // While the embedded app is fullscreen, Esc only leaves fullscreen —
                 // it must not also close the whole presentation.
@@ -548,10 +568,7 @@ const PresentationMode = ({ slides, onExit, initialIndex = 0, theme = 'dungeon',
 
         window.addEventListener('keydown', handleKeyDown);
         return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [triggerNav, onExit, currentIndex, onToggleGestures, toggleNotes]);
-
-    const goToNext = () => triggerNav(currentIndex + 1);
-    const goToPrev = () => triggerNav(currentIndex - 1);
+    }, [goToNext, goToPrev, onExit, onToggleGestures, toggleNotes]);
 
     const { status: cameraStatus, activeGesture } = useHandGestures({
         enabled: gesturesEnabled,
@@ -603,14 +620,16 @@ const PresentationMode = ({ slides, onExit, initialIndex = 0, theme = 'dungeon',
         const { win } = presenterWindow;
         const navigate = (event) => {
             if (['INPUT', 'TEXTAREA', 'SELECT'].includes(event.target?.tagName) || event.target?.isContentEditable) return;
-            if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+            if (event.key === ' ' && ['BUTTON', 'A'].includes(event.target?.tagName)) return;
+            if (event.key === 'ArrowRight' || event.key === 'ArrowLeft' || event.key === ' ') {
                 event.preventDefault();
-                triggerNav(safeIndex + (event.key === 'ArrowRight' ? 1 : -1));
+                if (event.key === 'ArrowLeft') goToPrev();
+                else goToNext();
             }
         };
         win.addEventListener('keydown', navigate);
         return () => win.removeEventListener('keydown', navigate);
-    }, [presenterWindow, safeIndex, triggerNav]);
+    }, [presenterWindow, goToPrev, goToNext]);
 
     if (!currentSlide) {
         return (
@@ -628,7 +647,8 @@ const PresentationMode = ({ slides, onExit, initialIndex = 0, theme = 'dungeon',
 
     return (
         <div className={`presentation-shell ${controlsVisible ? '' : 'presentation-controls-hidden'}`}>
-            {presenterWindow && createPortal(<PresenterView slides={slides} index={safeIndex} onNavigate={triggerNav} timer={presenterTimer} theme={theme} />, presenterWindow.root)}
+            {presenterWindow && createPortal(<PresenterView slides={slides} index={safeIndex} startingIndex={clampIndex(initialIndex, slides.length)} onNavigate={triggerNav} timer={presenterTimer} theme={theme}
+                step={step} stepCount={stepCount} onNext={goToNext} onPrevious={goToPrev} canGoNext={canGoNext} canGoPrevious={canGoPrevious} />, presenterWindow.root)}
             <div className="app presentation-background" />
 
             {/* Theme-specific transition between slides */}
@@ -669,8 +689,8 @@ const PresentationMode = ({ slides, onExit, initialIndex = 0, theme = 'dungeon',
                 </div>
             </div>
 
-            <button type="button" aria-label="Previous slide" disabled={safeIndex === 0} onClick={goToPrev} className="presentation-nav presentation-nav-prev" />
-            <button type="button" aria-label="Next slide" disabled={safeIndex === slides.length - 1} onClick={goToNext} className="presentation-nav presentation-nav-next" />
+            <button type="button" aria-label={step > 0 ? 'Previous step' : 'Previous slide'} disabled={!canGoPrevious} onClick={goToPrev} className="presentation-nav presentation-nav-prev" />
+            <button type="button" aria-label={step < stepCount ? 'Next step' : 'Next slide'} disabled={!canGoNext} onClick={goToNext} className="presentation-nav presentation-nav-next" />
 
             {notesError && <div className="presenter-notes glass" role="alert">
                 <p>{notesError}</p>
@@ -731,9 +751,14 @@ const PresentationMode = ({ slides, onExit, initialIndex = 0, theme = 'dungeon',
                     animate={{ opacity: 1, x: 0 }}
                     exit={{ opacity: 0, x: -20 }}
                     transition={{ duration: instant ? 0 : quick ? 0.12 : 0.4, ease: [0.23, 1, 0.32, 1] }}
-                    className="presentation-content"
+                    className={`presentation-content${currentSlide.reveal ? ' presentation-reveal-content' : ''}`}
+                    onClick={event => {
+                        if (!currentSlide.reveal || ['command', 'video'].includes(currentSlide.type)) return;
+                        if (event.target.closest('a, button, input, textarea, select, video, [contenteditable="true"]') || window.getSelection()?.toString()) return;
+                        goToNext();
+                    }}
                 >
-                    <SlideContent currentSlide={currentSlide} instant={instant} quick={quick} commandContent={currentSlide.type === 'command' ? (currentSlide.terminal ? <TerminalCommandSlide key={currentSlide.id} slide={currentSlide} /> : <CommandSlide key={currentSlide.id} slide={currentSlide} instant={instant} quick={quick} />) : null} />
+                    <SlideContent currentSlide={currentSlide} revealStep={step} instant={instant} quick={quick} commandContent={currentSlide.type === 'command' ? (currentSlide.terminal ? <TerminalCommandSlide key={currentSlide.id} slide={currentSlide} /> : <CommandSlide key={currentSlide.id} slide={currentSlide} instant={instant} quick={quick} />) : null} />
                 </Motion.div>
             </AnimatePresence>
         </div>

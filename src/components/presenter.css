@@ -4,7 +4,7 @@
 .presenter-header h1 { font-size: 24px; margin: 4px 0 0; }
 .presenter-privacy { font-size: 12px; color: var(--ink-soft); text-align: right; }
 .presenter-view h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; margin: 0 0 10px; color: var(--ink-soft); }
-.presenter-previews { display: grid; grid-template-columns: 1.2fr 1fr; gap: 20px; }
+.presenter-previews { display: grid; grid-template-columns: var(--preview-columns, 1.2fr 1fr); gap: 20px; }
 .presenter-previews > section { min-width: 0; }
 .presenter-previews .slide-preview { width: 100%; margin: 0; background: var(--surface, #16130f); }
 .presenter-previews .slide-preview-canvas { background: var(--surface, #16130f); }
@@ -13,15 +13,36 @@
 .presenter-view label { display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: var(--ink-soft); }
 .presenter-navigation label { flex: 1; min-width: 0; }
 .presenter-view select, .presenter-view input { background: var(--surface, #211d18); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 10px; font: inherit; min-height: 40px; }
-.presenter-detail { display: grid; grid-template-columns: 1.2fr 1fr; gap: 20px; }
+.presenter-detail { display: grid; grid-template-columns: var(--detail-columns, 1.2fr 1fr); gap: 20px; align-items: start; }
 .presenter-script, .presenter-timer { padding: 20px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface, #211d18); min-width: 0; }
-.presenter-script p { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.6; margin: 0; font-size: 18px; }
-.presenter-clocks { display: flex; gap: 24px; margin-bottom: 18px; }
+.presenter-markdown { font-size: var(--notes-font-size, 20px); overflow-wrap: anywhere; line-height: 1.6; max-height: 65vh; overflow: auto; }
+.presenter-markdown p, .presenter-markdown li { font-size: inherit; line-height: inherit; }
+.presenter-markdown > :first-child { margin-top: 0; }
+.presenter-markdown > :last-child { margin-bottom: 0; }
+.presenter-markdown h1, .presenter-markdown h2, .presenter-markdown h3 { font-size: 1.2em; text-transform: none; letter-spacing: normal; color: inherit; margin: .7em 0 .3em; }
+.presenter-markdown pre { overflow: auto; white-space: pre; }
+.presenter-markdown img { max-width: 100%; height: auto; }
+.presenter-markdown table { width: 100%; }
+.presenter-clocks { display: flex; gap: 24px; margin-bottom: 18px; flex-wrap: wrap; }
 .presenter-clocks output { font: 32px var(--font-mono, monospace); font-variant-numeric: tabular-nums; }
 .presenter-clocks .presenter-overtime { color: #e46958; }
 .presenter-timer input { max-width: 120px; }
 .presenter-timer-actions { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
 .presenter-view button:disabled { opacity: .4; cursor: default; }
+.presenter-settings { margin-bottom: 18px; border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; }
+.presenter-settings summary { cursor: pointer; font-size: 13px; }
+.presenter-setting-controls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; padding-top: 14px; }
+.presenter-setting-controls label span { color: var(--ink); font-variant-numeric: tabular-nums; }
+.presenter-setting-controls input[type="range"] { padding: 0; min-width: 0; width: 100%; accent-color: var(--accent); cursor: ew-resize; }
+.presenter-step { color: var(--ink-soft); font-size: 13px; margin: 8px 0 0; }
+.presenter-slide-timing { display: flex; flex-wrap: wrap; gap: 14px 24px; }
+.presenter-slide-timing output { font: 18px var(--font-mono, monospace); }
+.presenter-slide-timing h2 { margin-bottom: 6px; }
+.presenter-pace { border: 1px solid var(--line); border-radius: 8px; padding: 10px; margin: 16px 0 8px; font-weight: 600; }
+.presenter-pace-behind, .presenter-budget-warning { color: #e46958; }
+.presenter-pace-ahead { color: var(--accent); }
+.presenter-budget-warning, .presenter-timing-help { font-size: 12px; line-height: 1.5; margin: 8px 0 14px; }
+.presenter-timing-help { color: var(--ink-soft); }
 .presenter-view :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .presentation-shell > .presentation-topbar { animation: none; transition: opacity .25s ease; }
 .presentation-shell > .presentation-nav { border: 0; padding: 0; background: transparent; transition: opacity .25s ease; }
@@ -34,6 +55,7 @@
     .presenter-view { padding: 16px; }
     .presenter-header { align-items: start; }
     .presenter-previews, .presenter-detail { grid-template-columns: 1fr; }
+    .presenter-setting-controls { grid-template-columns: 1fr; gap: 12px; }
     .presenter-navigation { flex-wrap: wrap; }
     .presenter-navigation label { flex-basis: 100%; order: -1; }
     .presenter-navigation button { flex: 1; }

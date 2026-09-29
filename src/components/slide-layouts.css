@@ -1,9 +1,16 @@
 /* These presets share their markup across editor, thumbnails, stage and print. */
+.reveal-settings, .image-step { min-width: 0; border: 1px solid var(--line); border-radius: 8px; padding: 12px; margin: 12px 0; }
+.reveal-settings legend, .image-step legend { color: var(--ink-soft); font-size: 12px; padding: 0 5px; }
+.image-step-actions, .step-preview-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.step-preview-controls { margin-top: 12px; justify-content: center; color: var(--ink-soft); font-size: 12px; }
+.step-preview-controls label { display: flex; align-items: center; gap: 8px; }
+.reveal-settings .inspector-check { align-items: start; }
 .present-diagram-layout { display: flex; flex-direction: column; align-items: center; width: 100%; height: 100%; min-height: 0; gap: 18px; text-align: center; }
 .present-diagram-layout .present-title { flex: none; font-size: 48px; line-height: 1.15; margin: 0; }
 .present-diagram-image { flex: 1; min-height: 0; width: 100%; object-fit: contain; }
 .present-diagram-layout .present-description { flex: none; max-width: 70ch; font-size: 24px; margin: 0; }
 .presentation-content > .present-diagram-layout { pointer-events: none; }
+.presentation-reveal-content > .present-diagram-layout { pointer-events: auto; }
 .presentation-content > .present-diagram-layout a { pointer-events: auto; }
 .markdown-body table { border-collapse: collapse; width: 100%; text-align: left; }
 .markdown-body th, .markdown-body td { padding: .45em .8em; border-bottom: 1px solid var(--line-strong); }

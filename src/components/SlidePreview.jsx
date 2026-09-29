@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import SlideContent from './SlideContent';
 
-export default function SlidePreview({ slide, compact = false, label = 'Slide preview' }) {
+export default function SlidePreview({ slide, compact = false, label = 'Slide preview', revealStep = Infinity }) {
     const frame = useRef(null);
     const canvas = useRef(null);
     const [scale, setScale] = useState(compact ? 0.1 : 0.5);
@@ -53,7 +53,7 @@ export default function SlidePreview({ slide, compact = false, label = 'Slide pr
     const Frame = compact ? 'div' : 'section';
     return <Frame className={`slide-preview ${compact ? 'slide-preview-compact' : ''}`} ref={frame} aria-label={compact ? undefined : label} aria-hidden={compact || undefined} inert={compact ? true : undefined}>
         {visible && <div className="slide-preview-canvas" ref={canvas} style={{ transform: `scale(${scale})` }}>
-            <SlideContent key={slide.id} currentSlide={slide} instant preview staticMedia={compact} />
+            <SlideContent key={slide.id} currentSlide={slide} instant preview staticMedia={compact} revealStep={revealStep} />
         </div>}
         {!compact && overflow && <div className="slide-overflow-warning" role="status">Content overflows the slide. Shorten the text or choose another layout.</div>}
     </Frame>;

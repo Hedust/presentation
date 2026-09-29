@@ -1,5 +1,6 @@
 import { Copy, Trash2, ChevronUp, ChevronDown } from 'lucide-react';
 import MediaPicker from './MediaPicker';
+import RevealSettings from './RevealSettings';
 
 export default function SlideInspector({ slide, onChange, onEndEdit, onDuplicate, onDelete, onMove, index, count }) {
     const layouts = { text: [['title', 'Title'], ['comparison', 'Comparison']], image: [['split', 'Split'], ['full-image', 'Full image'], ['diagram', 'Diagram']], code: [['code-explained', 'Code explained']] };
@@ -47,8 +48,11 @@ export default function SlideInspector({ slide, onChange, onEndEdit, onDuplicate
             <p className="inspector-hint">Commands run only when you press Run during a presentation. Embedded terminals accept typed input.</p>
         </>}
         <div className="inspector-notes">
+            <RevealSettings slide={slide} onChange={onChange} onEndEdit={onEndEdit} />
+            <label className="inspector-field"><span>Planned time (seconds)</span><input type="number" min="0" max="14400" step="1" value={slide.plannedSeconds || ''} placeholder="Automatic" onChange={e => { const seconds = Number(e.target.value); if (Number.isFinite(seconds) && seconds >= 0 && seconds <= 14400) onChange('plannedSeconds', Math.round(seconds)); }} onBlur={onEndEdit} /></label>
+            <p className="inspector-hint">Leave blank or use 0 to share the remaining presentation time automatically. Timing and pace are only shown in the private presenter window.</p>
             {field('notes', 'Presenter notes', { multiline: true, rows: 5, placeholder: 'Your talking points…' })}
-            <p className="inspector-hint">Private during presentation. Press N to open the separate notes window.</p>
+            <p className="inspector-hint">Markdown supported: bold, headings and lists. Private during presentation. Press N to open the separate notes window.</p>
         </div>
     </aside>;
 }
