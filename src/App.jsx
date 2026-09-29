@@ -3,7 +3,7 @@ import Navbar from './components/Navbar'
 import EditorWorkspace from './components/EditorWorkspace'
 import { useDeckHistory } from './utils/useDeckHistory'
 import './workspace.css'
-import { normalizeSlide, ensureUniqueIds } from './utils/slideSchema'
+import { normalizeSlide, normalizeSlides } from './utils/slideSchema'
 import { useDeckLibrary } from './utils/useDeckLibrary'
 import DeckLibrary from './components/DeckLibrary'
 import PrintDeck from './components/PrintDeck'
@@ -45,10 +45,6 @@ const getStoredGestureSettings = () => {
 
 
 const getStoredSlides = () => {
-  if (typeof window === 'undefined') {
-    return { slides: [defaultSlide], error: '' };
-  }
-
   try {
     const saved = localStorage.getItem('sunnyside-slides');
     if (!saved) {
@@ -58,7 +54,7 @@ const getStoredSlides = () => {
     const parsed = JSON.parse(saved);
     if (!Array.isArray(parsed)) throw new Error('Invalid saved deck');
 
-    return { slides: ensureUniqueIds(parsed.map((slide, index) => normalizeSlide(slide, Date.now() + index))), error: '' };
+    return { slides: normalizeSlides(parsed, (index) => Date.now() + index), error: '' };
   } catch (error) {
     console.error('Failed to parse saved slides:', error);
     return { slides: [defaultSlide], error: 'Saved slides could not be loaded. The original storage has been left untouched. Import a backup or edit a slide to start saving again.' };
@@ -73,7 +69,7 @@ function readLegacyRecord() {
     const transition = localStorage.getItem('deck-transition');
     if (['classic', 'quick', 'instant'].includes(transition)) transitionMode = transition;
     const backup = JSON.parse(localStorage.getItem('deck-before-import'));
-    if (Array.isArray(backup)) importBackup = ensureUniqueIds(backup.map((slide, i) => normalizeSlide(slide, i + 1)));
+    if (Array.isArray(backup)) importBackup = normalizeSlides(backup);
   } catch { /* The visible deck remains available when a preference is corrupt. */ }
   return { ...stored, name, theme: getStoredTheme(), transitionMode, importBackup, presenterMinutes: 5, blocked: !!stored.error };
 }
@@ -97,8 +93,9 @@ function DeckEditor({ record, onRecordChange, onOpenLibrary, libraryError, legac
   const [isPresenting, setIsPresenting] = useState(false)
   const [isPrinting, setIsPrinting] = useState(false)
   const [theme, setTheme] = useState(record.theme)
-  const [gesturesEnabled, setGesturesEnabled] = useState(() => getStoredGestureSettings().enabled)
-  const [showCameraPreview, setShowCameraPreview] = useState(() => getStoredGestureSettings().showPreview)
+  const [storedGestures] = useState(getStoredGestureSettings)
+  const [gesturesEnabled, setGesturesEnabled] = useState(storedGestures.enabled)
+  const [showCameraPreview, setShowCameraPreview] = useState(storedGestures.showPreview)
   const [transitionMode, setTransitionMode] = useState(record.transitionMode);
   const [presenterMinutes, setPresenterMinutes] = useState(record.presenterMinutes || 5);
   const recordId = record.id;
@@ -243,7 +240,7 @@ function DeckEditor({ record, onRecordChange, onOpenLibrary, libraryError, legac
             setImportNotice('Import complete. The previous deck can only be restored until this page closes.');
           }
           setSavePaused(false);
-          setSlides(ensureUniqueIds(importedSlides.map((slide, index) => normalizeSlide(slide, slide?.id ?? Date.now() + index))));
+          setSlides(normalizeSlides(importedSlides, (index) => Date.now() + index));
         } else {
           alert('Invalid file format. Please upload a JSON file containing an array of slides.');
         }
