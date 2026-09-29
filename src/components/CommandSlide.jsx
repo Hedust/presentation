@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { motion as Motion } from 'framer-motion';
+import { m as Motion } from 'framer-motion';
 import { X, ExternalLink, Play, LoaderCircle, CircleCheck, CircleAlert, Eye, Maximize, Minimize, AppWindow } from 'lucide-react';
 import Markdown from './Markdown';
 import { waitForApp } from '../utils/waitForApp';

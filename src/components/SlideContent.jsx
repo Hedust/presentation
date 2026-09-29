@@ -1,5 +1,5 @@
 import { lazy, memo, Suspense, useMemo } from 'react';
-import { motion as Motion } from 'framer-motion';
+import { m as Motion } from 'framer-motion';
 import { ExternalLink, Play } from 'lucide-react';
 import Markdown from './Markdown';
 import './slide-layouts.css';

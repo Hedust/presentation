@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { createPortal } from 'react-dom';
-import { motion as Motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+import { m as Motion, AnimatePresence, LazyMotion, domAnimation, useReducedMotion } from 'framer-motion';
 import { X, StickyNote, Camera, PictureInPicture2 } from 'lucide-react';
 import SlideContent from './SlideContent';
 import CommandSlide from './CommandSlide';
@@ -395,23 +395,28 @@ const PresentationMode = ({ slides, onExit, initialIndex = 0, theme = 'dungeon',
                 </div>
             )}
 
-            <AnimatePresence mode={instant || quick ? 'sync' : 'wait'}>
-                <Motion.div
-                    key={safeIndex}
-                    initial={instant ? false : { opacity: 0, x: 20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: -20 }}
-                    transition={{ duration: instant ? 0 : quick ? 0.12 : 0.4, ease: [0.23, 1, 0.32, 1] }}
-                    className={`presentation-content${currentSlide.reveal ? ' presentation-reveal-content' : ''}`}
-                    onClick={event => {
-                        if (!currentSlide.reveal || ['command', 'video'].includes(currentSlide.type)) return;
-                        if (event.target.closest('a, button, input, textarea, select, video, [contenteditable="true"]') || window.getSelection()?.toString()) return;
-                        goToNext();
-                    }}
-                >
-                    <SlideContent currentSlide={currentSlide} revealStep={step} instant={instant} quick={quick} commandContent={currentSlide.type === 'command' ? (currentSlide.terminal ? <TerminalCommandSlide key={currentSlide.id} slide={currentSlide} /> : <CommandSlide key={currentSlide.id} slide={currentSlide} instant={instant} quick={quick} />) : null} />
-                </Motion.div>
-            </AnimatePresence>
+            {/* Every animated element lives below this point. LazyMotion keeps
+                framer's animation features in this lazily loaded chunk; outside
+                it (editor previews, print) slides render instantly. */}
+            <LazyMotion features={domAnimation}>
+                <AnimatePresence mode={instant || quick ? 'sync' : 'wait'}>
+                    <Motion.div
+                        key={safeIndex}
+                        initial={instant ? false : { opacity: 0, x: 20 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        exit={{ opacity: 0, x: -20 }}
+                        transition={{ duration: instant ? 0 : quick ? 0.12 : 0.4, ease: [0.23, 1, 0.32, 1] }}
+                        className={`presentation-content${currentSlide.reveal ? ' presentation-reveal-content' : ''}`}
+                        onClick={event => {
+                            if (!currentSlide.reveal || ['command', 'video'].includes(currentSlide.type)) return;
+                            if (event.target.closest('a, button, input, textarea, select, video, [contenteditable="true"]') || window.getSelection()?.toString()) return;
+                            goToNext();
+                        }}
+                    >
+                        <SlideContent currentSlide={currentSlide} revealStep={step} instant={instant} quick={quick} commandContent={currentSlide.type === 'command' ? (currentSlide.terminal ? <TerminalCommandSlide key={currentSlide.id} slide={currentSlide} /> : <CommandSlide key={currentSlide.id} slide={currentSlide} instant={instant} quick={quick} />) : null} />
+                    </Motion.div>
+                </AnimatePresence>
+            </LazyMotion>
         </div>
     );
 };

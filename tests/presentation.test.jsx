@@ -41,6 +41,18 @@ test('stream failure exits running state and reports loss of connection', async 
     expect(screen.getByText(/connection|disconnected/i)).toBeTruthy();
 });
 
+test('classic transitions animate slide content into view', async () => {
+    // The slide animations use framer's lightweight `m` components, which stay
+    // at their initial (invisible) state unless LazyMotion provides features.
+    const { container } = render(<PresentationMode slides={[{ id: 1, type: 'text', title: 'Animated', description: 'Body' }]} onExit={() => {}} />);
+    const content = container.querySelector('.presentation-content');
+    expect(content.style.opacity).toBe('0');
+    await waitFor(() => {
+        expect(content.style.opacity).toBe('1');
+        expect(container.querySelector('.present-text-layout > div').style.opacity).toBe('1');
+    }, { timeout: 3000 });
+});
+
 test('instant transition changes the slide without animation timers', () => {
     const {container}=render(<PresentationMode transitionMode="instant" slides={[
         {id:1,type:'text',title:'First',description:'First content'},
