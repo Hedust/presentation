@@ -1,5 +1,6 @@
 import { useId } from 'react';
 import { Copy, Trash2, ChevronUp, ChevronDown, AlignLeft, AlignCenter, AlignRight, AlignJustify } from 'lucide-react';
+import MarkdownField from './MarkdownField';
 import MediaPicker from './MediaPicker';
 import RevealSettings from './RevealSettings';
 import { hasBodyText } from '../utils/slideFormat';
@@ -19,6 +20,7 @@ export default function SlideInspector({ slide, onChange, onEndEdit, onDuplicate
             <Tag {...props} value={slide[name] || ''} onChange={e => onChange(name, e.target.value)} onBlur={onEndEdit} />
         </label>;
     };
+    const markdownField = (name, label, props) => <MarkdownField {...props} label={label} value={slide[name] || ''} onChange={value => onChange(name, value)} onBlur={onEndEdit} />;
     const sizeField = (name, label) => <label className="inspector-field"><span>{label}</span><select value={slide[name] || 'normal'} onChange={e => onChange(name, e.target.value)} onBlur={onEndEdit}>
         {SIZE_CHOICES.map(([value, text]) => <option key={value} value={value}>{text}</option>)}
     </select></label>;
@@ -52,7 +54,7 @@ export default function SlideInspector({ slide, onChange, onEndEdit, onDuplicate
             </div>
         </fieldset>}
         {field('title', 'Title', { placeholder: 'Untitled slide' })}
-        {field('description', 'Description', { multiline: true, rows: 5, placeholder: 'Markdown supported: **bold**, lists, links…' })}
+        {markdownField('description', 'Description', { rows: 5, placeholder: 'Markdown supported: **bold**, lists, links…' })}
         {['image', 'video'].includes(slide.type) && <>
             <MediaPicker key={`${slide.id}:${slide.type}`} type={slide.type} value={slide.image || ''} onChange={value => { onEndEdit?.(); onChange('image',value); onEndEdit?.(); }} />
             {field('image', slide.type === 'image' ? 'Image URL' : 'Video URL', { type: 'text', placeholder: 'https://… or /media/filename' })}
@@ -60,7 +62,7 @@ export default function SlideInspector({ slide, onChange, onEndEdit, onDuplicate
         {slide.type === 'code' && field('code', 'Code', { multiline: true, rows: 10, spellCheck: false, className: 'code-field' })}
         {['comparison', 'code-explained'].includes(activeLayout) && <>
             {field('secondaryTitle', activeLayout === 'comparison' ? 'Second column title' : 'Explanation title')}
-            {field('secondaryText', activeLayout === 'comparison' ? 'Second column text' : 'Explanation', { multiline: true, rows: 6, placeholder: 'Markdown supported' })}
+            {markdownField('secondaryText', activeLayout === 'comparison' ? 'Second column text' : 'Explanation', { rows: 6, placeholder: 'Markdown supported' })}
         </>}
         {slide.type === 'link' && <>{field('linkText', 'Button label')}{field('href', 'Destination URL', { type: 'url' })}</>}
         {slide.type === 'command' && <>
@@ -74,7 +76,7 @@ export default function SlideInspector({ slide, onChange, onEndEdit, onDuplicate
             <RevealSettings slide={slide} onChange={onChange} onEndEdit={onEndEdit} />
             <label className="inspector-field"><span>Planned time (seconds)</span><input type="number" min="0" max="14400" step="1" value={slide.plannedSeconds || ''} placeholder="Automatic" onChange={e => { const seconds = Number(e.target.value); if (Number.isFinite(seconds) && seconds >= 0 && seconds <= 14400) onChange('plannedSeconds', Math.round(seconds)); }} onBlur={onEndEdit} /></label>
             <p className="inspector-hint">Leave blank or use 0 to share the remaining presentation time automatically. Timing and pace are only shown in the private presenter window.</p>
-            {field('notes', 'Presenter notes', { multiline: true, rows: 5, placeholder: 'Your talking points…' })}
+            {markdownField('notes', 'Presenter notes', { rows: 5, placeholder: 'Your talking points…' })}
             <p className="inspector-hint">Markdown supported: bold, headings and lists. Private during presentation. Press N to open the separate notes window.</p>
         </div>
     </aside>;

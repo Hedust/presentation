@@ -1,4 +1,5 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
+import { useState } from 'react';
 import { expect, test, vi } from 'vitest';
 import PresentationMode from '../src/components/PresentationMode';
 import PrintDeck from '../src/components/PrintDeck';
@@ -67,4 +68,29 @@ test.each([
     expect(screen.getByRole('combobox', { name: 'Title size' })).toBeTruthy();
     expect(screen.queryByRole('combobox', { name: 'Text size' }) !== null).toBe(offered);
     expect(screen.queryByRole('group', { name: 'Alignment' }) !== null).toBe(offered);
+});
+
+function EditableInspector({ slide: initial }) {
+    const [slide, setSlide] = useState(() => normalizeSlide(initial));
+    return <SlideInspector slide={slide} onChange={(name, value) => setSlide(current => ({ ...current, [name]: value }))} index={0} count={1} />;
+}
+
+test('a formatting button changes the selected text of its own field and keeps it selected', () => {
+    render(<EditableInspector slide={{ type: 'text', layout: 'comparison', description: 'first column', secondaryText: 'make it bold' }} />);
+    const field = screen.getByRole('textbox', { name: 'Second column text' });
+    field.setSelectionRange(8, 12);
+    fireEvent.click(within(screen.getByRole('group', { name: 'Second column text formatting' })).getByRole('button', { name: 'Bold' }));
+    expect(field.value).toBe('make it **bold**');
+    expect(field.value.slice(field.selectionStart, field.selectionEnd)).toBe('bold');
+    expect(screen.getByRole('textbox', { name: 'Description' }).value).toBe('first column');
+});
+
+test('Ctrl+B and Ctrl+I format the selection in presenter notes', () => {
+    render(<EditableInspector slide={{ type: 'text', notes: 'key point' }} />);
+    const notes = screen.getByRole('textbox', { name: 'Presenter notes' });
+    notes.setSelectionRange(0, 3);
+    fireEvent.keyDown(notes, { key: 'b', ctrlKey: true });
+    expect(notes.value).toBe('**key** point');
+    fireEvent.keyDown(notes, { key: 'i', ctrlKey: true });
+    expect(notes.value).toBe('**_key_** point');
 });
