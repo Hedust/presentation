@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { LayoutGrid, PanelLeft, Play, Plus, ChevronLeft, ChevronRight } from 'lucide-react';
 import SlideInspector from './SlideInspector';
 import SlideNavigator from './SlideNavigator';
-import SlidePreview from './SlidePreview';
+import StepPreview from './StepPreview';
 
 export default function EditorWorkspace({ slides, selectedId, onSelect, onChange, onEndEdit, onReorder, onDuplicate, onDelete, onAdd, onPresent }) {
     const [mobilePanel, setMobilePanel] = useState('preview');
@@ -30,7 +30,7 @@ export default function EditorWorkspace({ slides, selectedId, onSelect, onChange
             <section id="panel-preview" className="workspace-stage" aria-label="Preview panel">
                 <div className="stage-toolbar"><span>LIVE PREVIEW</span><span>{slide ? `${index + 1} of ${slides.length}` : 'No slides yet'}</span></div>
                 {slide ? <>
-                    <div className="stage-preview-wrap"><SlidePreview slide={slide} /></div>
+                    <div className="stage-preview-wrap"><StepPreview key={slide.id} slide={slide} /></div>
                     <div className="stage-controls">
                         <button className="workspace-icon" aria-label="Previous slide" disabled={index === 0} onClick={() => select(slides[index - 1].id)}><ChevronLeft size={18} /></button>
                         <button className="workspace-action" onClick={() => onPresent(index)}><Play size={15} /> Present from here</button>

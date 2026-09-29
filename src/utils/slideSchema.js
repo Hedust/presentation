@@ -15,6 +15,10 @@ export const normalizeSlide = (slide, fallbackId = Date.now()) => ({
   layout: ['standard', 'title', 'split', 'comparison', 'full-image', 'diagram', 'code-explained'].includes(slide?.layout) ? slide.layout : 'standard',
   secondaryTitle: typeof slide?.secondaryTitle === 'string' ? slide.secondaryTitle : '',
   secondaryText: typeof slide?.secondaryText === 'string' ? slide.secondaryText : '',
+  reveal: slide?.reveal === true,
+  codeStepEnds: typeof slide?.codeStepEnds === 'string' ? slide.codeStepEnds : '',
+  imageSteps: Array.isArray(slide?.imageSteps) ? slide.imageSteps.filter(src => typeof src === 'string' && src.trim()) : [],
+  plannedSeconds: Number.isFinite(slide?.plannedSeconds) && slide.plannedSeconds > 0 ? Math.min(14400, Math.round(slide.plannedSeconds)) : 0,
 })
 
 // Duplicate ids break React keys and drag-and-drop, so regenerate any repeats.
