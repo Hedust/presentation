@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="440" viewBox="0 0 1280 440" role="img" aria-labelledby="title desc">
+  <title id="title">Week 4 results</title>
+  <desc id="desc">One public entry point, the Application Load Balancer. Four isolated web servers, 2 EC2 instances times 2 containers. 41 AWS resources, created in 161 seconds by one terraform apply.</desc>
+  <style>
+    text { font-family: "Amazon Ember", "Segoe UI", system-ui, sans-serif; fill: #f2f3f3; text-anchor: middle; }
+    .tile { fill: #232f3e; stroke: #5f7186; stroke-width: 1.5; }
+    .num { font-size: 150px; font-weight: 700; fill: #ff9900; }
+    .label { font-size: 32px; font-weight: 600; }
+    .sub { font-size: 26px; fill: #d5dbdb; }
+    .strong { font-weight: 700; fill: #ffb84d; }
+    .mono { font-family: "Cascadia Code", Consolas, monospace; }
+  </style>
+
+  <rect x="10" y="10" width="400" height="420" rx="14" class="tile"/>
+  <rect x="34" y="10" width="352" height="5" rx="2.5" fill="#ff9900"/>
+  <text x="210" y="205" class="num">1</text>
+  <text x="210" y="280" class="label">public entry point</text>
+  <text x="210" y="326" class="sub">the Application Load Balancer</text>
+
+  <rect x="440" y="10" width="400" height="420" rx="14" class="tile"/>
+  <rect x="464" y="10" width="352" height="5" rx="2.5" fill="#ff9900"/>
+  <text x="640" y="205" class="num">4</text>
+  <text x="640" y="280" class="label">isolated web servers</text>
+  <text x="640" y="326" class="sub">2 EC2 instances × 2 containers</text>
+
+  <rect x="870" y="10" width="400" height="420" rx="14" class="tile"/>
+  <rect x="894" y="10" width="352" height="5" rx="2.5" fill="#ff9900"/>
+  <text x="1070" y="205" class="num">41</text>
+  <text x="1070" y="280" class="label">AWS resources</text>
+  <text x="1070" y="326" class="sub">created in <tspan class="strong">161 seconds</tspan></text>
+  <text x="1070" y="362" class="sub">by one <tspan class="mono" style="font-size:24px">terraform apply</tspan></text>
+</svg>

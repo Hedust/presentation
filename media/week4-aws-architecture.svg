@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="540" viewBox="0 0 1280 540" role="img" aria-labelledby="title desc">
+  <title id="title">Week 4 AWS architecture</title>
+  <desc id="desc">Inbound traffic goes from the internet on port 80 through the Internet Gateway to the Application Load Balancer in the public tier, then to four containers: web1 on port 8081 and web2 on port 8082 on an EC2 instance without a public IP in each of two zones. Outbound traffic goes from each EC2 instance to the NAT Gateway in its own zone, then through the Internet Gateway. The database tier is empty and reserved.</desc>
+  <defs>
+    <marker id="arrow-in" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#ff9900"/></marker>
+    <marker id="arrow-out" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#42b4ff"/></marker>
+  </defs>
+  <style>
+    text { font-family: "Amazon Ember", "Segoe UI", system-ui, sans-serif; fill: #f2f3f3; }
+    .name { font-size: 22px; font-weight: 600; }
+    .sub { font-size: 19px; fill: #d5dbdb; }
+    .mono { font-family: "Cascadia Code", Consolas, monospace; font-size: 18px; fill: #ffb84d; }
+    .az { font-family: "Cascadia Code", Consolas, monospace; font-size: 18px; font-weight: 600; fill: #f2f3f3; }
+    .tier { font-size: 18px; font-weight: 700; letter-spacing: 0.08em; }
+    .box { fill: #232f3e; stroke: #5f7186; stroke-width: 1.5; }
+    .in { stroke: #ff9900; stroke-width: 3; fill: none; marker-end: url(#arrow-in); }
+    .bus { stroke: #ff9900; stroke-width: 3; fill: none; }
+    .out { stroke: #42b4ff; stroke-width: 2.5; stroke-dasharray: 9 6; fill: none; marker-end: url(#arrow-out); }
+  </style>
+
+  <!-- Legend -->
+  <path d="M40 22 H88" class="in"/>
+  <text x="98" y="29" class="sub">Inbound</text>
+  <path d="M210 22 H258" class="out"/>
+  <text x="268" y="29" class="sub">Outbound only</text>
+
+  <!-- VPC -->
+  <rect x="20" y="72" width="1240" height="456" rx="16" fill="rgba(255,255,255,0.02)" stroke="#aab7b8" stroke-width="2"/>
+  <text x="38" y="108" class="name">VPC</text>
+  <text x="440" y="128" text-anchor="middle" class="az">eu-central-1a</text>
+  <text x="980" y="128" text-anchor="middle" class="az">eu-central-1b</text>
+
+  <!-- Tier labels -->
+  <text x="38" y="194" class="tier" style="fill:#ffb84d">PUBLIC</text>
+  <text x="38" y="342" class="tier" style="fill:#42b4ff">SERVER</text>
+  <text x="38" y="482" class="tier" style="fill:#aab7b8">DATABASE</text>
+
+  <!-- Public tier -->
+  <rect x="180" y="138" width="520" height="98" rx="10" fill="rgba(255,153,0,0.08)" stroke="#ff9900" stroke-width="1.5"/>
+  <rect x="720" y="138" width="520" height="98" rx="10" fill="rgba(255,153,0,0.08)" stroke="#ff9900" stroke-width="1.5"/>
+  <rect x="200" y="158" width="170" height="58" rx="10" class="box"/>
+  <text x="285" y="195" text-anchor="middle" class="name">NAT Gateway</text>
+  <rect x="1050" y="158" width="170" height="58" rx="10" class="box"/>
+  <text x="1135" y="195" text-anchor="middle" class="name">NAT Gateway</text>
+  <rect x="490" y="158" width="440" height="58" rx="10" class="box" style="stroke:#ff9900;stroke-width:2.5"/>
+  <text x="710" y="195" text-anchor="middle" class="name">Application Load Balancer</text>
+
+  <!-- Server tier -->
+  <rect x="180" y="250" width="520" height="170" rx="10" fill="rgba(66,180,255,0.08)" stroke="#42b4ff" stroke-width="1.5"/>
+  <rect x="720" y="250" width="520" height="170" rx="10" fill="rgba(66,180,255,0.08)" stroke="#42b4ff" stroke-width="1.5"/>
+
+  <rect x="200" y="264" width="480" height="144" rx="10" fill="#161e2d" stroke="#5f7186" stroke-width="1.5"/>
+  <rect x="220" y="278" width="210" height="66" rx="8" class="box" style="stroke:#ff9900"/>
+  <text x="325" y="319" text-anchor="middle" class="name">web1 <tspan class="mono">:8081</tspan></text>
+  <rect x="450" y="278" width="210" height="66" rx="8" class="box" style="stroke:#ff9900"/>
+  <text x="555" y="319" text-anchor="middle" class="name">web2 <tspan class="mono">:8082</tspan></text>
+  <text x="440" y="385" text-anchor="middle" class="name">EC2 <tspan class="sub">(no public IP)</tspan></text>
+
+  <rect x="740" y="264" width="480" height="144" rx="10" fill="#161e2d" stroke="#5f7186" stroke-width="1.5"/>
+  <rect x="760" y="278" width="210" height="66" rx="8" class="box" style="stroke:#ff9900"/>
+  <text x="865" y="319" text-anchor="middle" class="name">web1 <tspan class="mono">:8081</tspan></text>
+  <rect x="990" y="278" width="210" height="66" rx="8" class="box" style="stroke:#ff9900"/>
+  <text x="1095" y="319" text-anchor="middle" class="name">web2 <tspan class="mono">:8082</tspan></text>
+  <text x="980" y="385" text-anchor="middle" class="name">EC2 <tspan class="sub">(no public IP)</tspan></text>
+
+  <!-- Database tier -->
+  <rect x="180" y="434" width="520" height="78" rx="10" fill="none" stroke="#aab7b8" stroke-width="1.5" stroke-dasharray="7 6"/>
+  <rect x="720" y="434" width="520" height="78" rx="10" fill="none" stroke="#aab7b8" stroke-width="1.5" stroke-dasharray="7 6"/>
+  <text x="440" y="480" text-anchor="middle" class="sub" style="fill:#aab7b8">empty, reserved</text>
+  <text x="980" y="480" text-anchor="middle" class="sub" style="fill:#aab7b8">empty, reserved</text>
+
+  <!-- Internet and gateway -->
+  <rect x="600" y="2" width="220" height="34" rx="17" class="box"/>
+  <text x="710" y="27" text-anchor="middle" class="name">Internet</text>
+  <rect x="565" y="64" width="290" height="42" rx="10" class="box" style="stroke:#aab7b8;stroke-width:2"/>
+  <text x="710" y="93" text-anchor="middle" class="name">Internet Gateway</text>
+
+  <!-- Inbound: Internet to ALB to the four containers -->
+  <path d="M660 36 V62" class="in"/>
+  <text x="648" y="56" text-anchor="end" class="mono">:80</text>
+  <path d="M710 106 V156" class="in"/>
+  <path d="M710 216 V243" class="bus"/>
+  <path d="M325 243 H1095" class="bus"/>
+  <path d="M325 243 V276" class="in"/>
+  <path d="M555 243 V276" class="in"/>
+  <path d="M865 243 V276" class="in"/>
+  <path d="M1095 243 V276" class="in"/>
+
+  <!-- Outbound: EC2 to NAT to Internet Gateway to Internet -->
+  <path d="M235 264 V218" class="out"/>
+  <path d="M1185 264 V218" class="out"/>
+  <path d="M235 158 V85 H563" class="out"/>
+  <path d="M1185 158 V85 H857" class="out"/>
+  <path d="M760 64 V38" class="out"/>
+</svg>

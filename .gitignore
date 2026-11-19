@@ -13,6 +13,7 @@ dist-ssr
 media/*
 !media/README.md
 !media/package-source.svg
+!media/week4-aws-*.svg
 *.local
 
 # Editor directories and files
