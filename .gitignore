@@ -13,6 +13,8 @@ dist-ssr
 media/*
 !media/README.md
 !media/package-source.svg
+!media/week4-aws-*.svg
+!media/week3-docker-architecture.svg
 *.local
 
 # Editor directories and files

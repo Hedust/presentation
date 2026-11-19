@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="580" viewBox="0 0 1280 580" role="img" aria-labelledby="title desc">
+  <title id="title">Week 3 Docker Compose architecture</title>
+  <desc id="desc">The browser reaches nginx on port 8080, the only published port. nginx serves the React build and routes /api/storage/ to two storage replicas and /api/fast/ to the fast service. Storage calls two hidden auth replicas and its own Postgres; auth has its own Postgres; fast uses Redis. Three networks: edge, backend (internal) and cache (internal). An on-demand healthcheck container checks every replica.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#7cc4ff"/></marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#9cb0cb"/></marker>
+  </defs>
+  <style>
+    text { font-family: "Segoe UI", system-ui, sans-serif; fill: #f1f6fd; }
+    .name { font-size: 21px; font-weight: 600; }
+    .sub { font-size: 15px; fill: #9cb0cb; }
+    .mono { font-family: "Cascadia Code", Consolas, monospace; font-size: 14px; fill: #c9d8ec; }
+    .zone-label { font-size: 16px; font-weight: 600; letter-spacing: 0.04em; }
+    .edge-label { font-size: 14px; fill: #c9d8ec; }
+    .box { fill: #152844; stroke: #46648f; stroke-width: 1.5; }
+    .flow { stroke: #7cc4ff; stroke-width: 2.5; fill: none; marker-end: url(#arrow); }
+    .data { stroke: #9cb0cb; stroke-width: 2; fill: none; marker-end: url(#arrow-muted); }
+  </style>
+
+  <!-- Networks -->
+  <rect x="190" y="95" width="490" height="440" rx="18" fill="rgba(36,150,237,0.07)" stroke="#2496ed" stroke-width="2" stroke-dasharray="8 6"/>
+  <text x="208" y="124" class="zone-label" style="fill:#2496ed">edge</text>
+  <rect x="465" y="40" width="780" height="275" rx="18" fill="rgba(167,139,250,0.07)" stroke="#a78bfa" stroke-width="2" stroke-dasharray="8 6"/>
+  <text x="1227" y="68" text-anchor="end" class="zone-label" style="fill:#a78bfa">backend · internal</text>
+  <rect x="465" y="375" width="490" height="140" rx="18" fill="rgba(74,222,128,0.07)" stroke="#4ade80" stroke-width="2" stroke-dasharray="8 6"/>
+  <text x="937" y="502" text-anchor="end" class="zone-label" style="fill:#4ade80">cache · internal</text>
+
+  <!-- Browser and entry point -->
+  <rect x="15" y="275" width="125" height="70" rx="12" class="box"/>
+  <text x="77" y="317" text-anchor="middle" class="name">Browser</text>
+  <path d="M140 310 H211" class="flow"/>
+  <text x="184" y="298" text-anchor="end" class="mono" style="fill:#7cc4ff">:8080</text>
+
+  <rect x="215" y="215" width="185" height="190" rx="12" class="box" style="stroke:#2496ed;stroke-width:2.5"/>
+  <text x="235" y="250" class="name">nginx</text>
+  <text x="235" y="272" class="sub">only published port</text>
+  <text x="235" y="312" class="mono">/  → React build</text>
+  <text x="235" y="342" class="mono">/api/storage/</text>
+  <text x="235" y="372" class="mono">/api/fast/</text>
+
+  <!-- Storage replicas -->
+  <rect x="495" y="120" width="170" height="60" rx="10" class="box"/>
+  <text x="515" y="147" class="name">storage #1</text>
+  <text x="515" y="168" class="sub">Express → auth</text>
+  <rect x="495" y="192" width="170" height="60" rx="10" class="box"/>
+  <text x="515" y="219" class="name">storage #2</text>
+  <text x="515" y="240" class="sub">Express → auth</text>
+  <path d="M400 330 C 445 330, 445 186, 491 186" class="flow"/>
+  <text x="438" y="205" text-anchor="middle" class="edge-label" transform="rotate(-62 438 205)">round-robin</text>
+
+  <!-- Fast + Redis -->
+  <rect x="495" y="405" width="170" height="70" rx="10" class="box"/>
+  <text x="515" y="435" class="name">fast</text>
+  <text x="515" y="458" class="sub">hit counter</text>
+  <path d="M400 360 C 445 360, 445 440, 491 440" class="flow"/>
+  <rect x="760" y="405" width="160" height="70" rx="10" class="box"/>
+  <text x="780" y="435" class="name">redis</text>
+  <text x="780" y="458" class="sub">counter store</text>
+  <path d="M665 440 H756" class="data"/>
+
+  <!-- Hidden auth replicas -->
+  <rect x="760" y="85" width="160" height="55" rx="10" class="box"/>
+  <text x="780" y="120" class="name">auth #1</text>
+  <rect x="760" y="150" width="160" height="55" rx="10" class="box"/>
+  <text x="780" y="185" class="name">auth #2</text>
+  <path d="M665 170 C 712 170, 712 145, 756 145" class="flow"/>
+
+  <!-- Databases -->
+  <rect x="1030" y="90" width="195" height="65" rx="10" class="box"/>
+  <text x="1048" y="118" class="name">auth-db</text>
+  <text x="1048" y="140" class="sub">Postgres + volume</text>
+  <path d="M920 145 C 975 145, 975 122, 1026 122" class="data"/>
+  <rect x="1030" y="225" width="195" height="65" rx="10" class="box"/>
+  <text x="1048" y="253" class="name">storage-db</text>
+  <text x="1048" y="275" class="sub">Postgres + volume</text>
+  <path d="M665 235 C 800 260, 900 258, 1026 258" class="data"/>
+
+  <!-- On-demand healthcheck -->
+  <rect x="1010" y="395" width="235" height="90" rx="12" fill="none" stroke="#9cb0cb" stroke-width="1.5" stroke-dasharray="6 5"/>
+  <text x="1030" y="425" class="name">healthcheck</text>
+  <text x="1030" y="447" class="mono">run --rm · on demand</text>
+  <text x="1030" y="469" class="sub">each replica /health ×10</text>
+
+  <!-- Legend -->
+  <path d="M215 560 H255" class="flow"/>
+  <text x="265" y="565" class="edge-label">HTTP request</text>
+  <path d="M390 560 H430" class="data"/>
+  <text x="440" y="565" class="edge-label">data store</text>
+  <text x="560" y="565" class="edge-label">dashed area = Docker network · internal = no internet</text>
+</svg>

@@ -12,6 +12,8 @@ The CSS starter covers the current editor, presentation library, slide previews 
 
 The starter also styles the slide text formatting controls: **Title size**, **Text size**, **Alignment** and the Markdown toolbar in Slide properties. Alignment works through the shared layout rules. The size settings multiply every slide font size by `--slide-title-scale` or `--slide-text-scale`. If your theme sets its own slide title or text sizes, multiply them by `var(--slide-title-scale, 1)` or `var(--slide-text-scale, 1)`, as the commented example in the starter shows; otherwise the size settings stop working in that theme.
 
+Code stays at the highlighter's 13px unless a theme overrides it. The starter has a commented example that enlarges code during presentation only; the `aws` theme uses it. The rules are scoped to `.presentation-content`, so editor previews and PDF pages keep their sizes.
+
 The optional CSS wipe applies to **Classic** transitions only. Keep its duration at 760ms and opaque full coverage between 45% and 60% so the slide change at 350ms stays hidden. **Quick**, **Instant** and reduced-motion behavior are controlled by the app. The starter hides the default flame; use a scoped `.slide-wipe::before` for a custom emblem. There is no need to edit `WIPE_EMBLEMS`.
 
 The theme appears under **Settings → Theme**. Vite detects additions while `npm run dev` is running; reload if needed. Rebuild production/preview output with `npm run build` after adding or changing a theme. JavaScript theme files must be valid modules; syntax or import errors still need to be corrected before the app can build.

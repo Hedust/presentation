@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="360" viewBox="0 0 1280 360" role="img" aria-labelledby="title desc">
+  <title id="title">Week 4 failure test timeline</title>
+  <desc id="desc">At 0 seconds, docker stop on one container. At 19 seconds the ALB marks it unhealthy; 56 requests got a 502 in this window. After that, 0 errors and the other 3 servers carry the traffic. After docker start, it is healthy again 17 seconds later. The spacing is not to scale.</desc>
+  <style>
+    text { font-family: "Amazon Ember", "Segoe UI", system-ui, sans-serif; fill: #f2f3f3; }
+    .when { font-size: 36px; font-weight: 700; fill: #ff9900; }
+    .text { font-size: 25px; fill: #d5dbdb; }
+    .strong { font-weight: 700; fill: #f2f3f3; }
+    .mono { font-family: "Cascadia Code", Consolas, monospace; font-size: 24px; }
+    .band { font-size: 24px; font-weight: 700; text-anchor: middle; fill: #0f1b2a; }
+    .dot { fill: #0f1b2a; stroke: #f2f3f3; stroke-width: 4; }
+  </style>
+
+  <!-- Moments, read left to right. Spacing is not to scale. -->
+  <text x="20" y="44" class="when">0 s</text>
+  <text x="20" y="92" class="mono" style="fill:#f2f3f3">docker stop</text>
+  <text x="20" y="128" class="text">on one container</text>
+
+  <text x="330" y="44" class="when">19 s</text>
+  <text x="330" y="92" class="text">ALB marks it <tspan class="strong">unhealthy</tspan></text>
+  <text x="330" y="128" class="text">56 requests got a <tspan class="mono">502</tspan></text>
+  <text x="330" y="164" class="text">in this window</text>
+
+  <text x="660" y="44" class="when">After that</text>
+  <text x="660" y="92" class="text"><tspan class="strong">0 errors</tspan>, the other</text>
+  <text x="660" y="128" class="text">3 servers carry</text>
+  <text x="660" y="164" class="text">the traffic</text>
+
+  <text x="960" y="44" class="when mono" style="font-size:33px">docker start</text>
+  <text x="960" y="92" class="text">healthy again</text>
+  <text x="960" y="128" class="text"><tspan class="strong">17 seconds</tspan> later</text>
+
+  <!-- State band -->
+  <rect x="20" y="206" width="310" height="50" fill="#ff9900"/>
+  <text x="175" y="240" class="band">56 × 502</text>
+  <rect x="330" y="206" width="630" height="50" fill="#4ade80"/>
+  <text x="645" y="240" class="band">0 errors</text>
+  <rect x="960" y="206" width="300" height="50" fill="#42b4ff"/>
+  <text x="1110" y="240" class="band">healthy again</text>
+
+  <circle cx="20" cy="231" r="12" class="dot"/>
+  <circle cx="330" cy="231" r="12" class="dot"/>
+  <circle cx="960" cy="231" r="12" class="dot"/>
+</svg>

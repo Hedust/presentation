@@ -1,0 +1,10 @@
+# Project profile (used by the triage router — edit freely)
+
+- **Type:** web app (presentation editor + player)
+- **Stack:** Vite + React, framer-motion, Vitest, ESLint
+- **Phase:** finishing
+- **Existing conventions:** themes as `src/themes/<id>.js` + `<id>.css` pairs (copied from `_template.*`); decks as slide-array JSON in `decks/`, media in `media/`. Work goes through PRs; the user merges them.
+- **Testing:** logic-only — no tests for themes, decks or styling
+- **Run / UI:** `npm run dev` → http://localhost:5173
+- **Preferred frameworks:** none fixed; gstack browser QA for visual checks is fine
+- **Notes:** UI and code in English, chat in Hungarian. Theme-dependent styling must also go into `src/themes/_template.css`.

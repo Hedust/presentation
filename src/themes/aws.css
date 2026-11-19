@@ -1,0 +1,134 @@
+/* AWS: squid ink surfaces, smile-orange controls, console-blue details.
+   Scoped to this theme and discovered automatically; no font downloads needed.
+   "Amazon Ember" is used only when it is already installed locally. */
+[data-theme="aws"] {
+  color-scheme: dark;
+  --paper: #0f1b2a;
+  --paper-2: #161e2d;
+  --surface: #232f3e;
+  --ink: #f2f3f3;
+  --ink-soft: #d5dbdb;
+  --muted: #aab7b8;
+  --line: #3a4a5c;
+  --line-strong: #5f7186;
+  --accent: #ff9900;
+  --accent-deep: #ec7211;
+  --accent-bright: #ffb84d;
+  --accent-soft: rgba(255, 153, 0, 0.12);
+  --accent-ring: rgba(255, 153, 0, 0.5);
+  --glow-soft: rgba(255, 153, 0, 0.12);
+  --glow-strong: rgba(255, 153, 0, 0.24);
+  --aws-blue: #42b4ff;
+  --aws-blue-soft: rgba(66, 180, 255, 0.1);
+  --text-primary: var(--ink);
+  --text-secondary: var(--ink-soft);
+  --text-muted: var(--muted);
+  --glass-bg: var(--surface);
+  --glass-border: var(--line);
+  --glass-border-hover: var(--line-strong);
+  --font-main: "Amazon Ember", "Segoe UI", system-ui, sans-serif;
+  --font-display: "Amazon Ember", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Cascadia Code", Consolas, monospace;
+}
+
+[data-theme="aws"] ::selection { background: var(--accent); color: var(--paper); }
+
+/* The editor has its own muted text token and UI font defaults. */
+[data-theme="aws"] .workspace-app {
+  --ui-muted: var(--muted);
+  font-family: var(--font-main);
+}
+[data-theme="aws"] .deck-library,
+[data-theme="aws"] .deck-library h2 {
+  font-family: var(--font-main);
+}
+[data-theme="aws"] :focus-visible {
+  outline: 2px solid var(--accent-bright);
+  outline-offset: 3px;
+}
+[data-theme="aws"] .btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--paper);
+  text-shadow: none;
+  box-shadow: none;
+}
+[data-theme="aws"] .btn-primary:hover {
+  background: var(--accent-bright);
+  border-color: var(--accent-bright);
+}
+
+/* Match the editor preview and audience background. The workspace itself
+   retains its panel layout; .app::before styles the audience backdrop. */
+[data-theme="aws"] .workspace-stage {
+  background: var(--paper-2);
+}
+[data-theme="aws"] .slide-preview-canvas,
+[data-theme="aws"] .app::before {
+  background:
+    radial-gradient(ellipse at 100% 0%, var(--glow-soft), transparent 60%),
+    radial-gradient(ellipse at 0% 100%, var(--aws-blue-soft), transparent 60%),
+    var(--paper);
+}
+[data-theme="aws"] .app::after { background-image: none; }
+[data-theme="aws"] .present-title { text-shadow: none; letter-spacing: -0.02em; }
+[data-theme="aws"] .present-code-panel {
+  background: var(--paper-2);
+  border-color: var(--line-strong);
+}
+/* Room-readable code while presenting. The highlighter sets font sizes inline
+   (13px on <code>), so only !important can override them. Height drives the
+   size so the tallest snippets still fit on a scaled laptop display. */
+[data-theme="aws"] .presentation-content .present-code-layout { max-width: 1560px; }
+[data-theme="aws"] .presentation-content .present-code-explained .present-code-body {
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+}
+[data-theme="aws"] .presentation-content .present-code-panel pre {
+  font-size: clamp(0.875rem, 2vh, 1.35rem) !important;
+}
+[data-theme="aws"] .presentation-content .present-code-panel code {
+  font-size: inherit !important;
+}
+[data-theme="aws"] .command-preview pre {
+  background: var(--paper-2);
+  color: var(--ink-soft);
+}
+[data-theme="aws"] .present-comparison-column:nth-child(2) {
+  border-top-color: var(--aws-blue);
+  background: var(--aws-blue-soft);
+}
+
+/* Slide text formatting: Title size, Text size, Alignment and the Markdown
+   toolbar in Slide properties. */
+[data-theme="aws"] .format-choice:has(input:checked) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+[data-theme="aws"] .format-toolbar { background: var(--paper); }
+
+/* Cloud wipe: Classic lasts 760ms and swaps slides at 350ms, so coverage
+   stays full and opaque from 45% through 60%. */
+[data-theme="aws"] .slide-wipe {
+  background: var(--surface);
+  animation: aws-wipe 0.76s ease-in-out both;
+}
+[data-theme="aws"] .slide-wipe svg { display: none; }
+/* A plain cloud built from gradients replaces the fallback flame. */
+[data-theme="aws"] .slide-wipe::before {
+  content: "";
+  width: 180px;
+  height: 110px;
+  background:
+    radial-gradient(circle at 40px 82px, var(--accent) 0 28px, transparent 28.5px),
+    radial-gradient(circle at 142px 80px, var(--accent) 0 30px, transparent 30.5px),
+    radial-gradient(circle at 98px 50px, var(--accent) 0 42px, transparent 42.5px),
+    radial-gradient(circle at 66px 62px, var(--accent) 0 30px, transparent 30.5px),
+    linear-gradient(var(--accent), var(--accent)) 40px 60px / 102px 50px no-repeat;
+  filter: drop-shadow(0 0 24px var(--glow-strong));
+}
+@keyframes aws-wipe {
+  0% { clip-path: inset(0 100% 0 0); }
+  45%, 60% { clip-path: inset(0); }
+  100% { clip-path: inset(0 0 0 100%); }
+}

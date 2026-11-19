@@ -73,6 +73,20 @@
   background: var(--paper-2);
   border-color: var(--line-strong);
 }
+/* Optional: room-readable code while presenting. The highlighter sets font
+   sizes inline (13px on <code>), so only !important can override them. Height
+   drives the size so tall snippets still fit on a scaled laptop display.
+[data-theme="my-theme"] .presentation-content .present-code-layout { max-width: 1560px; }
+[data-theme="my-theme"] .presentation-content .present-code-explained .present-code-body {
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+}
+[data-theme="my-theme"] .presentation-content .present-code-panel pre {
+  font-size: clamp(0.875rem, 2vh, 1.35rem) !important;
+}
+[data-theme="my-theme"] .presentation-content .present-code-panel code {
+  font-size: inherit !important;
+}
+*/
 [data-theme="my-theme"] .command-preview pre {
   background: var(--paper-2);
   color: var(--ink-soft);
