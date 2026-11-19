@@ -1,0 +1,140 @@
+/* Hackathon: matches the event shirt. Plum fabric, pale blue retro italic
+   lettering, blue-cream-red racing stripes and a red "8" badge with a star.
+   Scoped to this theme and discovered automatically; no font downloads needed. */
+[data-theme="hackathon"] {
+  color-scheme: dark;
+  --paper: #2a1421;
+  --paper-2: #341a2a;
+  --surface: #43233a;
+  --ink: #f7eff3;
+  --ink-soft: #e2cfd9;
+  --muted: #c0a5b4;
+  --line: #5e3651;
+  --line-strong: #87597b;
+  --accent: #a8cdec;
+  --accent-deep: #7fb0db;
+  --accent-bright: #d4e7f7;
+  --accent-soft: rgba(168, 205, 236, 0.14);
+  --accent-ring: rgba(168, 205, 236, 0.5);
+  --glow-soft: rgba(168, 205, 236, 0.1);
+  --glow-strong: rgba(168, 205, 236, 0.22);
+  --hack-red: #e53a2f;
+  --hack-red-deep: #c92e22;
+  --hack-red-soft: rgba(229, 58, 47, 0.12);
+  --hack-cream: #f2e4d4;
+  --hack-letter: #e4eef8;
+  --text-primary: var(--ink);
+  --text-secondary: var(--ink-soft);
+  --text-muted: var(--muted);
+  --glass-bg: var(--surface);
+  --glass-border: var(--line);
+  --glass-border-hover: var(--line-strong);
+  /* Bahnschrift ships with Windows and has the shirt's squared, sporty shapes. */
+  --font-main: "Segoe UI", system-ui, sans-serif;
+  --font-display: Bahnschrift, "DIN Alternate", "Arial Narrow", "Segoe UI", sans-serif;
+  --font-mono: "Cascadia Code", Consolas, monospace;
+}
+
+[data-theme="hackathon"] ::selection { background: var(--accent); color: var(--paper); }
+
+/* The editor has its own muted text token and UI font defaults. */
+[data-theme="hackathon"] .workspace-app {
+  --ui-muted: var(--muted);
+  font-family: var(--font-main);
+}
+[data-theme="hackathon"] .deck-library,
+[data-theme="hackathon"] .deck-library h2 {
+  font-family: var(--font-main);
+}
+[data-theme="hackathon"] :focus-visible {
+  outline: 2px solid var(--accent-bright);
+  outline-offset: 3px;
+}
+/* The badge red is the call to action; white stays readable on the deeper shade. */
+[data-theme="hackathon"] .btn-primary {
+  background: var(--hack-red-deep);
+  border-color: var(--hack-red-deep);
+  color: #fff;
+  text-shadow: none;
+  box-shadow: none;
+}
+[data-theme="hackathon"] .btn-primary:hover {
+  background: #b0271c;
+  border-color: #b0271c;
+}
+
+/* Match the editor preview and audience background. The workspace itself
+   retains its panel layout; .app::before styles the audience backdrop. */
+[data-theme="hackathon"] .workspace-stage {
+  background: var(--paper-2);
+}
+[data-theme="hackathon"] .slide-preview-canvas,
+[data-theme="hackathon"] .app::before {
+  background:
+    radial-gradient(ellipse at 100% 0%, var(--hack-red-soft), transparent 55%),
+    radial-gradient(ellipse at 0% 100%, var(--glow-soft), transparent 60%),
+    var(--paper);
+}
+[data-theme="hackathon"] .app::after { background-image: none; }
+
+/* Retro sport lettering: bold italic capitals in the shirt's pale blue. */
+[data-theme="hackathon"] .present-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-style: italic;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  color: var(--hack-letter);
+  text-shadow: none;
+}
+/* Racing stripes under the cover title: blue and cream pinstripes over a red line. */
+[data-theme="hackathon"] .present-title-layout .present-title::after {
+  content: "";
+  display: block;
+  height: 0.42em;
+  margin-top: 0.14em;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 30' preserveAspectRatio='none'%3E%3Cg fill='%23a8cdec'%3E%3Cpolygon points='0,1 560,4 566,6.5 0,3.5'/%3E%3Cpolygon points='0,11 568,14 574,16.5 0,13.5'/%3E%3C/g%3E%3Cg fill='%23f2e4d4'%3E%3Cpolygon points='0,6 564,9 570,11.5 0,8.5'/%3E%3Cpolygon points='0,16 572,19 578,21.5 0,18.5'/%3E%3C/g%3E%3Cpolygon fill='%23e53a2f' points='0,22 578,25 586,29 0,26'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+}
+[data-theme="hackathon"] .markdown-body code { color: var(--accent-bright); background: var(--accent-soft); }
+[data-theme="hackathon"] .present-code-panel {
+  background: #1d0e17;
+  border-color: var(--line-strong);
+}
+[data-theme="hackathon"] .command-preview pre {
+  background: #1d0e17;
+  color: var(--ink-soft);
+}
+[data-theme="hackathon"] .present-comparison-column:nth-child(2) {
+  border-top-color: var(--hack-red);
+  background: var(--hack-red-soft);
+}
+
+/* Slide text formatting: Title size, Text size, Alignment and the Markdown
+   toolbar in Slide properties. */
+[data-theme="hackathon"] .format-choice:has(input:checked) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+[data-theme="hackathon"] .format-toolbar { background: var(--paper); }
+
+/* Stripe wipe: Classic lasts 760ms and swaps slides at 350ms, so coverage
+   stays full and opaque from 45% through 60%. */
+[data-theme="hackathon"] .slide-wipe {
+  background: var(--paper-2);
+  animation: hackathon-wipe 0.76s ease-in-out both;
+}
+[data-theme="hackathon"] .slide-wipe svg { display: none; }
+/* The shirt's red "8" badge with its four-point star replaces the fallback flame. */
+[data-theme="hackathon"] .slide-wipe::before {
+  content: "";
+  width: 150px;
+  height: 128px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 150 128'%3E%3Ccircle cx='62' cy='72' r='54' fill='%23e53a2f'/%3E%3Crect x='38' y='42' width='54' height='22' rx='11' fill='%23341a2a'/%3E%3Crect x='32' y='80' width='54' height='22' rx='11' fill='%23341a2a'/%3E%3Cpath fill='%23e4eef8' d='M128 2Q128 22 148 22Q128 22 128 42Q128 22 108 22Q128 22 128 2Z'/%3E%3C/svg%3E") center / contain no-repeat;
+  filter: drop-shadow(0 0 28px rgba(229, 58, 47, 0.35));
+}
+@keyframes hackathon-wipe {
+  0% { clip-path: inset(0 100% 0 0); }
+  45%, 60% { clip-path: inset(0); }
+  100% { clip-path: inset(0 0 0 100%); }
+}
