@@ -93,7 +93,8 @@ function list(node, context) {
 function table(node) {
     const rows = [...node.querySelectorAll('tr')].map(row => [...row.children].filter(cell => ['TH', 'TD'].includes(cell.tagName)));
     if (!rows.length) return '';
-    const cells = row => `| ${row.map(cell => [...cell.childNodes].map(child => inline(child, { table: true })).join('').trim()).join(' | ')} |`;
+    // A cell that is empty in the editor holds a lone <br>; that is not content.
+    const cells = row => `| ${row.map(cell => [...cell.childNodes].map(child => inline(child, { table: true })).join('').trim().replace(/(?:<br>)+$/, '')).join(' | ')} |`;
     const align = cell => ({ left: ':---', center: ':---:', right: '---:' }[cell.style.textAlign || cell.getAttribute('align')] || '---');
     return [cells(rows[0]), `| ${rows[0].map(align).join(' | ')} |`, ...rows.slice(1).map(cells)].join('\n');
 }
