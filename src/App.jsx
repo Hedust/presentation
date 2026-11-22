@@ -79,7 +79,7 @@ function readLegacyRecord() {
 }
 
 const fileNameOf = name => `${name.trim().replace(/[<>:"/\\|?*]/g, '-').replace(/^\.+/, '') || 'presentation'}.json`;
-const isTyping = () => document.activeElement instanceof Element && !!document.activeElement.closest('input, textarea, select');
+const isTyping = () => document.activeElement instanceof Element && !!document.activeElement.closest('input, textarea, select, [contenteditable]');
 
 function DeckEditor({ record, onRecordChange, onOpenLibrary, libraryError, legacyProtected }) {
   const [initialDeck] = useState(() => ({ slides: record.slides, error: record.error || '' }));

@@ -26,7 +26,7 @@ Only `title` and `type` matter for a minimal slide; everything else is optional.
 | `id` | unique string or number |
 | `type` | `text`, `image`, `video`, `code`, `link`, `command` |
 | `layout` | `standard`, `title`, `split`, `comparison`, `full-image`, `diagram`, `code-explained` |
-| `title`, `description` | text; `description` is Markdown |
+| `title`, `description` | text; `description` is Markdown. Words can be coloured or resized with `<span style="color:#ef4444">` and `<span style="font-size:1.3em">` (hex colours, 0.5em to 3em); other inline styles are dropped |
 | `secondaryTitle`, `secondaryText` | second column (`comparison`) or explanation (`code-explained`), Markdown |
 | `image` | URL or `/media/<file>` for image and video slides |
 | `imageSteps` | further images revealed step by step |
@@ -38,3 +38,8 @@ Only `title` and `type` matter for a minimal slide; everything else is optional.
 | `plannedSeconds` | planned time for the slide |
 | `titleSize`, `textSize` | `small`, `normal`, `large`, `xlarge` |
 | `textAlign` | `auto`, `left`, `center`, `right`, `justify` |
+| `imageSize`, `codeSize` | `small`, `normal`, `large`, `xlarge` |
+| `imageFit` | `auto` (the layout decides), `contain` (whole image), `cover` (fill the frame) |
+| `imageCaption` | short text under the image |
+| `codeHighlight` | highlighted code lines such as `"2, 5-7"` |
+| `background` | a hex colour such as `#1e293b`, or an image address (`/media/<file>` or `https://…`), for this slide only |

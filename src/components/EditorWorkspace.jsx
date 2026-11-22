@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { LayoutGrid, PanelLeft, Play, Plus, ChevronLeft, ChevronRight } from 'lucide-react';
 import SlideInspector from './SlideInspector';
 import SlideNavigator from './SlideNavigator';
 import SlideToolbar from './SlideToolbar';
 import NotesDock from './NotesDock';
+import SlideFormatBar from './SlideFormatBar';
 import StepPreview from './StepPreview';
 
 const clock = seconds => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
@@ -24,6 +25,8 @@ export default function EditorWorkspace({ slides, selectedId, onSelect, onChange
     };
     const planned = slides.reduce((sum, item) => sum + (item.plannedSeconds || 0), 0);
     const untimed = slides.filter(item => !item.plannedSeconds).length;
+    // Typing on the slide goes the same way as typing in a field.
+    const edit = useMemo(() => ({ onChange, onEndEdit }), [onChange, onEndEdit]);
     return <>
         <SlideToolbar slide={slide} index={index} count={slides.length} onChange={onChange} onEndEdit={onEndEdit} onAdd={add} onDuplicate={onDuplicate} onDelete={onDelete} onMove={move} />
         <div className="workspace-tabs" role="group" aria-label="Editor panels">
@@ -37,7 +40,8 @@ export default function EditorWorkspace({ slides, selectedId, onSelect, onChange
             </section>
             <section id="panel-preview" className="workspace-stage" aria-label="Preview panel">
                 {slide ? <>
-                    <div className="stage-preview-wrap"><StepPreview key={slide.id} slide={slide} /></div>
+                    <p className="stage-hint">Click the title, text or code on the slide to edit it there.</p>
+                    <div className="stage-preview-wrap"><StepPreview key={slide.id} slide={slide} edit={edit} /></div>
                     <div className="stage-controls">
                         <button className="tool-icon" aria-label="Previous slide" disabled={index === 0} onClick={() => select(slides[index - 1].id)}><ChevronLeft size={18} /></button>
                         <button className="tool-button" onClick={() => onPresent(index)}><Play size={15} /> Present from here</button>
@@ -50,6 +54,7 @@ export default function EditorWorkspace({ slides, selectedId, onSelect, onChange
                 {slide ? <SlideInspector slide={slide} onChange={onChange} onEndEdit={onEndEdit} /> : <p className="inspector-empty">Select or add a slide to edit its content.</p>}
             </div>
         </main>
+        <SlideFormatBar slide={slide} edit={edit} />
         <footer className="editor-status" role="status">
             <span>{slide ? <>Slide <b>{index + 1}</b> of {slides.length}</> : 'No slides yet'}</span>
             <span>Planned <b>{clock(planned)}</b> of {clock(targetMinutes * 60)} target{untimed > 0 && slides.length > 0 ? ` · ${untimed} untimed ${untimed === 1 ? 'slide shares' : 'slides share'} the rest` : ''}</span>

@@ -73,25 +73,37 @@
 .file-update-notice span { min-width: 0; overflow-wrap: anywhere; }
 
 /* Slide tools: what the selected slide is and how it looks */
-.slide-toolbar { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 0 16px 10px; }
+.slide-toolbar { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 0 16px 10px; }
+.slide-toolbar .tool-button { padding: 0 13px; gap: 7px; }
 .tool-add { background: var(--ui-text); color: var(--ui-on-accent); }
 .tool-add:hover { background: var(--ui-soft); }
-.tool-divider { width: 1px; height: 20px; margin: 0 4px; background: var(--ui-border); }
+.tool-divider { width: 1px; height: 20px; margin: 0 2px; background: var(--ui-border); }
 .tool-spacer { flex: 1; }
-.tool-select { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 6px 0 14px; border-radius: 9999px; background: var(--ui-raised); transition: background-color .15s ease; }
+.tool-select { display: inline-flex; align-items: center; gap: 5px; min-height: 36px; padding: 0 4px 0 12px; border-radius: 9999px; background: var(--ui-raised); transition: background-color .15s ease; }
 .tool-select:hover { background: var(--ui-hover); }
 .tool-select span, .tool-align legend { font-size: 12px; color: var(--ui-muted); white-space: nowrap; }
 .tool-select select { field-sizing: content; max-width: 150px; padding: 6px 2px; border: 0; border-radius: 9999px; background: transparent; color: var(--ui-text); font-weight: 700; cursor: pointer; }
-.tool-align { display: inline-flex; align-items: center; gap: 8px; min-width: 0; min-height: 36px; margin: 0; padding: 0 4px 0 14px; border: 0; border-radius: 9999px; background: var(--ui-raised); }
+.tool-align { display: inline-flex; align-items: center; gap: 6px; min-width: 0; min-height: 36px; margin: 0; padding: 0 4px 0 12px; border: 0; border-radius: 9999px; background: var(--ui-raised); }
 .tool-align legend { float: left; padding: 0; }
 .format-choices { display: flex; gap: 2px; }
-.format-choice { position: relative; display: inline-grid; place-items: center; min-width: 30px; height: 30px; padding: 0 8px; border-radius: 9999px; color: var(--ui-muted); font-size: 12px; font-weight: 700; cursor: pointer; }
+.format-choice { position: relative; display: inline-grid; place-items: center; min-width: 28px; height: 30px; padding: 0 6px; border-radius: 9999px; color: var(--ui-muted); font-size: 12px; font-weight: 700; cursor: pointer; }
 .format-choice input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
 .format-choice:hover { color: var(--ui-text); }
 .format-choice:has(input:checked) { background: var(--ui-hover); color: var(--ui-accent); }
 .format-choice:has(input:focus-visible) { outline: 2px solid var(--ui-text); outline-offset: 2px; }
+.tool-menu { position: relative; }
+.tool-swatch { width: 16px; height: 16px; border-radius: 50%; background: var(--ui-hover); box-shadow: 0 0 0 1px rgba(255, 255, 255, .3) inset; }
+.tool-popover { position: absolute; top: calc(100% + 8px); left: 0; z-index: 50; width: 300px; padding: 16px; border-radius: 8px; background: var(--ui-card); box-shadow: var(--ui-shadow-lg); }
+.tool-popover[hidden] { display: none; }
+.tool-popover h2 { margin-bottom: 12px; font: 700 16px var(--ui-font); }
+.tool-popover .tool-button, .tool-popover .media-picker-open { background: var(--ui-hover); }
+.tool-popover .tool-button[aria-pressed="true"] { color: var(--ui-accent); }
+.tool-popover .inspector-field input, .tool-popover .media-picker-list { background: var(--ui-raised); }
+.tool-swatches { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+.tool-swatches .format-bar-color { width: 26px; height: 26px; padding: 0; border: 0; border-radius: 50%; background: var(--swatch); box-shadow: 0 0 0 1px rgba(255, 255, 255, .3) inset; cursor: pointer; }
+.tool-swatches .format-bar-color[aria-pressed="true"] { outline: 2px solid var(--ui-accent); outline-offset: 2px; }
 .tool-position { display: inline-flex; align-items: center; gap: 4px; }
-.tool-position span { min-width: 44px; text-align: center; font-size: 12px; color: var(--ui-muted); font-variant-numeric: tabular-nums; }
+.tool-position span { min-width: 40px; text-align: center; font-size: 12px; color: var(--ui-muted); font-variant-numeric: tabular-nums; }
 
 /* Workspace: three cards on the page background */
 .workspace-tabs { display: none; }
@@ -126,18 +138,40 @@
 
 /* Stage: the slide, its controls, then notes and timing */
 .workspace-stage { display: flex; flex-direction: column; gap: 12px; padding: 16px 20px; }
-.stage-preview-wrap { flex: none; width: min(100%, max(320px, calc((100dvh - 476px) * 16 / 9))); margin: auto; }
+.stage-preview-wrap { flex: none; width: min(100%, max(320px, calc((100dvh - 504px) * 16 / 9))); margin: auto; }
 .slide-preview { width: 100%; aspect-ratio: 16 / 9; position: relative; overflow: hidden; border-radius: 6px; background: var(--paper); box-shadow: var(--ui-shadow-lg); }
 .slide-preview-canvas { width: 1280px; height: 720px; padding: 64px; transform-origin: top left; display: flex; align-items: center; justify-content: center; overflow: hidden; font-family: var(--font-main); color: var(--ink); background: radial-gradient(ellipse at top right, var(--accent-soft), transparent 65%), var(--paper); }
 .slide-preview-canvas .present-title { font-size: calc(64px * var(--slide-title-scale, 1)); }
 .slide-preview-canvas .present-description { font-size: calc(26px * var(--slide-text-scale, 1)); }
-.slide-preview-canvas .present-image { max-height: 480px; }
+.slide-preview-canvas .present-image { max-height: calc(480px * var(--slide-image-scale, 1)); }
 .slide-preview-canvas .present-image-layout:not(.present-image-layout-stacked) { grid-template-columns: .9fr 1.1fr; text-align: left; }
 .slide-preview-canvas .present-code-panel { max-height: 480px; }
 .slide-preview-canvas .present-video { max-height: 590px; }
 .slide-preview-canvas .present-link-button { font-family: var(--font-main); }
 .command-preview pre { background: #111; color: #ddd; text-align: left; font: 22px/1.6 var(--font-mono); padding: 30px; border-radius: 10px; margin: 25px auto; max-width: 100%; white-space: pre-wrap; overflow-wrap: anywhere; }
 .command-preview p { font-size: 20px; color: var(--ink-soft); }
+/* Editing on the slide. The frame is the editor's, so it uses a chrome colour that shows on every theme. */
+.stage-hint { flex: none; margin: 0; text-align: center; font-size: 12px; color: var(--ui-muted); }
+.slide-preview-canvas .slide-editable, .slide-preview-canvas .slide-code-click, .slide-preview-canvas [data-slide-edit="image"] { cursor: text; border-radius: 6px; outline: 3px dashed transparent; outline-offset: 8px; transition: outline-color .15s ease; }
+.slide-preview-canvas [data-slide-edit="image"] { cursor: pointer; }
+.slide-preview-canvas .slide-editable:hover, .slide-preview-canvas .slide-code-click:hover, .slide-preview-canvas [data-slide-edit="image"]:hover { outline-color: rgba(83, 157, 245, .7); }
+.slide-preview-canvas .slide-editable:focus, .slide-preview-canvas .slide-code-click:focus-visible, .slide-preview-canvas [data-slide-edit="image"]:focus { outline: 3px solid var(--ui-info); }
+.slide-preview-canvas .slide-editable:empty { min-width: 4em; min-height: 1.2em; }
+.slide-preview-canvas .slide-editable:empty::before { content: attr(data-placeholder); opacity: .45; }
+.slide-preview-canvas .slide-code-editor { display: block; width: 100%; min-height: 4em; padding: 0; border: 0; outline: 3px solid var(--ui-info); outline-offset: 8px; border-radius: 6px; resize: none; background: transparent; color: #e8e8e8; font: calc(13px * var(--slide-code-scale, 1))/1.5 var(--font-mono); white-space: pre; overflow: auto; }
+.slide-format-bar { position: fixed; z-index: 60; transform: translateX(-50%); display: flex; align-items: center; gap: 2px; padding: 5px 8px; border-radius: 9999px; background: var(--ui-card); color: var(--ui-text); box-shadow: var(--ui-shadow-lg); font: 700 12px/1 var(--ui-font); white-space: nowrap; }
+.slide-format-bar form, .slide-format-bar > span:not(.format-bar-divider) { display: flex; align-items: center; gap: 4px; }
+.slide-format-bar button { display: inline-grid; place-items: center; min-width: 30px; height: 30px; padding: 0 6px; border: 0; border-radius: 9999px; background: transparent; color: var(--ui-soft); font: inherit; cursor: pointer; }
+.slide-format-bar button:hover { background: rgba(255, 255, 255, .1); color: var(--ui-text); }
+.slide-format-bar button:focus-visible, .slide-format-bar input:focus-visible { outline: 2px solid var(--ui-text); outline-offset: 1px; }
+.slide-format-bar .format-bar-color { min-width: 0; width: 22px; height: 22px; padding: 0; margin: 0 2px; background: var(--swatch); box-shadow: 0 0 0 1px rgba(255, 255, 255, .25) inset; }
+.slide-format-bar .format-bar-color:hover { background: var(--swatch); transform: scale(1.15); }
+.slide-format-bar button[aria-pressed="true"] { background: var(--ui-hover); color: var(--ui-accent); }
+.format-bar-label { padding: 0 4px 0 6px; font-weight: 400; color: var(--ui-muted); }
+.format-bar-field { display: flex; align-items: center; gap: 4px; }
+.slide-format-bar .format-bar-field input { width: 110px; }
+.format-bar-divider { width: 1px; height: 18px; margin: 0 5px; background: var(--ui-border); }
+.slide-format-bar input { width: 260px; height: 30px; padding: 0 12px; border: 0; border-radius: 9999px; background: var(--ui-raised); color: var(--ui-text); font: 400 14px var(--ui-font); box-shadow: var(--ui-inset); }
 .workspace-app .step-preview-controls { margin-top: 10px; color: var(--ui-muted); font-size: 12px; }
 .stage-controls { flex: none; display: flex; align-items: center; justify-content: center; gap: 12px; }
 .notes-dock { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) 200px; gap: 16px; padding: 14px 16px 2px; border-radius: 8px; background: var(--ui-raised); }
@@ -160,6 +194,7 @@
 .inspector-field .code-field { font-family: var(--font-mono); font-size: 12px; }
 .inspector-field + .inspector-hint { margin-top: -10px; }
 .inspector-hint { margin: -4px 0 16px; font-size: 12px; line-height: 1.5; color: var(--ui-muted); }
+.inspector-format { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); column-gap: 12px; }
 .inspector-check { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; }
 .inspector-empty { padding: 24px; color: var(--ui-muted); line-height: 1.6; }
 .markdown-editor { display: flex; flex-direction: column; }

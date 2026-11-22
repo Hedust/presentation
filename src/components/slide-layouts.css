@@ -7,7 +7,7 @@
 .reveal-settings .inspector-check { align-items: start; }
 .present-diagram-layout { display: flex; flex-direction: column; align-items: center; width: 100%; height: 100%; min-height: 0; gap: 18px; text-align: center; }
 .present-diagram-layout .present-title { flex: none; font-size: calc(48px * var(--slide-title-scale, 1)); line-height: 1.15; margin: 0; }
-.present-diagram-image { flex: 1; min-height: 0; width: 100%; object-fit: contain; }
+.present-diagram-image { flex: 1; min-height: 0; width: 100%; max-height: calc(100% * var(--slide-image-scale, 1)); object-fit: contain; }
 .present-diagram-layout .present-description { flex: none; max-width: 70ch; font-size: calc(24px * var(--slide-text-scale, 1)); margin: 0; }
 .presentation-content > .present-diagram-layout { pointer-events: none; }
 .presentation-reveal-content > .present-diagram-layout { pointer-events: auto; }
@@ -30,7 +30,7 @@
 .present-code-body, .present-code-explanation { min-width: 0; }
 .present-code-explained .present-code-body { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 2.5rem; align-items: start; }
 .present-code-explanation h2 { font-family: var(--font-display); font-size: calc(2rem * var(--slide-title-scale, 1)); margin-bottom: 1rem; color: var(--ink); }
-.present-static-code { margin: 0; font: 22px/1.6 var(--font-mono); color: #e8e8e8; white-space: pre; }
+.present-static-code { margin: 0; font: calc(22px * var(--slide-code-scale, 1))/1.6 var(--font-mono); color: #e8e8e8; white-space: pre; }
 .present-video-placeholder { width: 100%; min-height: 480px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--accent-soft); color: var(--ink); text-align: center; }
 .present-video-placeholder p { font: 22px var(--font-main); color: var(--ink-soft); }
 .slide-preview-canvas .present-title-layout .present-title { font-size: calc(88px * var(--slide-title-scale, 1)); }
@@ -59,3 +59,13 @@
 .slide-align-left .present-image-layout { justify-items: start; }
 .slide-align-center .present-image-layout { justify-items: center; }
 .slide-align-right .present-image-layout { justify-items: end; }
+/* Options of single elements: image size, fit and caption, highlighted code lines. */
+.present-image-card { width: min(100%, calc(100% * var(--slide-image-scale, 1))); justify-self: center; }
+.present-image-caption { margin: .7em 0 0; text-align: center; font-size: calc(1.05rem * var(--slide-text-scale, 1)); color: var(--ink-soft); }
+.present-diagram-layout .present-image-caption { flex: none; margin: 0; }
+.slide-preview-canvas .present-image-caption { font-size: calc(20px * var(--slide-text-scale, 1)); }
+.slide-image-contain .present-image, .slide-image-contain .present-diagram-image, .slide-image-contain .present-full-image-layout > img { object-fit: contain; }
+.slide-image-cover .present-image, .slide-image-cover .present-diagram-image, .slide-image-cover .present-full-image-layout > img { object-fit: cover; }
+/* The highlighter writes its 13px inline, so the scale has to win over it. */
+.present-code-panel code[class*="language-"] { font-size: calc(13px * var(--slide-code-scale, 1)) !important; }
+.code-line-highlight { display: block; border-radius: 3px; background: rgba(255, 255, 255, .16); }
