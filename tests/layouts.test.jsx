@@ -4,6 +4,7 @@ import SlideContent from '../src/components/SlideContent';
 import SlideInspector from '../src/components/SlideInspector';
 import SlideNavigator from '../src/components/SlideNavigator';
 import SlidePreview from '../src/components/SlidePreview';
+import SlideToolbar from '../src/components/SlideToolbar';
 import { normalizeSlide } from '../src/utils/slideSchema';
 
 test('diagram layout survives import and renders caption separately from an uncropped image', () => {
@@ -36,7 +37,8 @@ test('static video output avoids a video element and keeps its title', () => {
 
 test('layout selection changes only layout and reveals existing secondary content', () => {
     const onChange = vi.fn();
-    render(<SlideInspector slide={{ type: 'text', layout: 'comparison', secondaryText: 'Keep me' }} onChange={onChange} index={0} count={1} />);
+    const slide = { type: 'text', layout: 'comparison', secondaryText: 'Keep me' };
+    render(<><SlideToolbar slide={slide} onChange={onChange} index={0} count={1} /><SlideInspector slide={slide} onChange={onChange} /></>);
     expect(screen.getByRole('textbox', { name: 'Second column text' }).value).toBe('Keep me');
     fireEvent.change(screen.getByRole('combobox', { name: 'Layout' }), { target: { value: 'title' } });
     expect(onChange.mock.calls).toEqual([['layout', 'title']]);

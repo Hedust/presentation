@@ -60,3 +60,8 @@ When spawning subagents (Agent/Task tool), the routing block is automatically in
 | `ctx stats` | Call the `ctx_stats` MCP tool and display the full output verbatim |
 | `ctx doctor` | Call the `ctx_doctor` MCP tool, run the returned shell command, display as checklist |
 | `ctx upgrade` | Call the `ctx_upgrade` MCP tool, run the returned shell command, display as checklist |
+
+## Design
+
+- UI work must follow DESIGN.md in the project root (tokens, typography, components). Do not invent new colours or fonts.
+- DESIGN.md covers the editor chrome only. Slide rendering and the themes in `src/themes` keep their own styling.
