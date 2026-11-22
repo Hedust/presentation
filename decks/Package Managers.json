@@ -92,7 +92,7 @@
   {
     "id": "947553e9-d1e6-416e-bad9-751b45c3e814",
     "title": "APT on Debian and Ubuntu",
-    "description": "1. **Read repositories** to find available packages and versions\n2. **Resolve dependencies** required by the selected program\n3. **Install Debian packages** using dpkg\n\nAPT makes everyday package management easier.",
+    "description": "1. **Read repositories** to find available packages and versions\n2. **Resolve dependencies** required by the selected program\n3. **Download and install** the selected package and its dependencies\n\nAPT makes everyday package management easier.",
     "image": "",
     "type": "text",
     "code": "",
