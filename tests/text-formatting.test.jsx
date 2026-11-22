@@ -3,7 +3,9 @@ import { useState } from 'react';
 import { expect, test, vi } from 'vitest';
 import PresentationMode from '../src/components/PresentationMode';
 import PrintDeck from '../src/components/PrintDeck';
+import NotesDock from '../src/components/NotesDock';
 import SlideInspector from '../src/components/SlideInspector';
+import SlideToolbar from '../src/components/SlideToolbar';
 import SlidePreview from '../src/components/SlidePreview';
 import { normalizeSlide } from '../src/utils/slideSchema';
 
@@ -36,7 +38,9 @@ test('unformatted slides keep the theme sizes and layout alignment', () => {
     expect([...frame.classList].filter(name => name.startsWith('slide-align'))).toEqual([]);
 });
 
-const inspect = (slide, onChange = () => {}) => render(<SlideInspector slide={normalizeSlide(slide)} onChange={onChange} index={0} count={1} />);
+// The selected slide's editing surface: tools above it, content beside it, notes below it.
+const SlideEditor = props => <><SlideToolbar {...props} index={0} count={1} /><SlideInspector {...props} /><NotesDock {...props} /></>;
+const inspect = (slide, onChange = () => {}) => render(<SlideEditor slide={normalizeSlide(slide)} onChange={onChange} />);
 
 test('title and text size show the slide values and change only their own field', () => {
     const onChange = vi.fn();
@@ -72,7 +76,7 @@ test.each([
 
 function EditableInspector({ slide: initial }) {
     const [slide, setSlide] = useState(() => normalizeSlide(initial));
-    return <SlideInspector slide={slide} onChange={(name, value) => setSlide(current => ({ ...current, [name]: value }))} index={0} count={1} />;
+    return <SlideEditor slide={slide} onChange={(name, value) => setSlide(current => ({ ...current, [name]: value }))} />;
 }
 
 test('a formatting button changes the selected text of its own field and keeps it selected', () => {

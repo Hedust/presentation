@@ -342,7 +342,6 @@ function DeckEditor({ record, onRecordChange, onOpenLibrary, libraryError, legac
       ) : (
         <>
           <Navbar
-            onAddSlide={handleAddSlide}
             onPresent={() => handlePresent(0)}
             onExport={handleExport}
             onExportPdf={() => setIsPrinting(true)}
@@ -390,6 +389,7 @@ function DeckEditor({ record, onRecordChange, onOpenLibrary, libraryError, legac
             onAdd={handleAddSlide}
             onPresent={handlePresent}
             updatedIds={fileUpdate?.ids}
+            targetMinutes={presenterMinutes}
           />
         </>
       )}

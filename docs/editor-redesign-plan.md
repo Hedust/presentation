@@ -1,0 +1,31 @@
+# Editor redesign plan
+
+Goal: turn the editor into a direct slide editor (concept A): the slide in the middle, labeled tools above it, speaker notes under it, and editing that happens on the slide itself. The user chose this layout, the dark-only look in `DESIGN.md`, and three levels of richer editing on 2026-11-22.
+
+Architecture: the editor chrome uses its own `--ui-*` tokens from `DESIGN.md` and never reads the deck's theme. `SlideContent` stays the one renderer for the editor preview, thumbnails, presentation and PDF, so anything a slide can show must be rendered there. The deck file stays a JSON array of slides; every new capability is an optional field that `normalizeSlide` validates.
+
+## Contracts
+
+- Existing deck files stay valid. New fields are optional and missing values render exactly as today.
+- The deck file stays easy to edit by hand and by an assistant: flat fields per slide, no generated ids inside text, stable `id` per slide and per free element.
+- Slide themes in `src/themes` are untouched by chrome work. Chrome CSS does not use theme variables; slide CSS does not use `--ui-*`.
+- Controls keep their accessible names when they move (for example `Layout`, `Title size`, `Presenter notes`), so tests and screen readers follow.
+- Live file sync keeps working: every edit goes through the same `onChange(field, value)` path and lands in the file.
+- Presentation mode, presenter window and PDF show the same result as the editor canvas.
+
+## Phases
+
+Each phase is one pull request and can ship on its own.
+
+- [x] **1. Shell and design system.** `DESIGN.md` (dark), `--ui-*` tokens, top bar, slide toolbar (type, layout, sizes, alignment, order, duplicate, delete), cards for slides, stage and content, notes dock with planned time under the preview, status line with planned total against the target. Content fields stay in a slimmer side panel.
+- [ ] **2. Editing on the slide.** Click the title, text, second column or code on the canvas to edit it in place. A floating bar formats the selection: bold, italic, strikethrough, lists, link, plus text colour and size. Text stays Markdown; colour and size are stored as inline `<span style>` limited to `color` and `font-size`, which the sanitizer must allow and nothing else. The side panel keeps only what cannot be edited on the slide (media source, link target, command settings).
+- [ ] **3. Settings per element.** Selecting an element on the canvas shows its own options in the toolbar: image size, fit and caption; code font size and highlighted lines; a table editor that writes Markdown tables; background per slide. New optional fields, for example `imageFit`, `imageWidth`, `imageCaption`, `codeSize`, `codeHighlight`, `background`.
+- [ ] **4. Free extra elements.** A layer above the layout holds text boxes, images, arrows and highlights that can be placed, moved and resized freely. Stored as `elements: [{ id, kind, x, y, w, h, ... }]` in percent of the slide, so they scale with it. Rendered by `SlideContent` everywhere; reveal steps can include them.
+
+Not planned: a full free canvas where layout elements themselves move. It needs a new data model and a deck migration, and makes the file hard to edit by hand.
+
+## Verification per phase
+
+- `npm test`, `npm run lint`, `npm run build`.
+- Logic tests only for new logic: the sanitizer allow-list (phase 2), Markdown table round trip (phase 3), element geometry and normalization (phase 4).
+- A browser check at 1440, 1100 and 720 px, with a deck file open as a live file.

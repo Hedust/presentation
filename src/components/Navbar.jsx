@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Plus, Play, Download, Upload, Settings2, ChevronDown, Undo2, Redo2, Layers, Save } from 'lucide-react';
+import { Play, Download, Upload, Settings2, ChevronDown, Undo2, Redo2, Layers, Save } from 'lucide-react';
 import { THEME_LIST } from '../themes';
 
 // Where the open presentation is stored, in the words shown under its name.
@@ -13,7 +13,7 @@ const describeStorage = ({ state, path }) => ({
     offline: ['save-warning', 'Local server not responding · saved in this browser', 'Start "npm run dev" again to keep syncing with the decks folder.'],
 }[state]);
 
-export default function Navbar({ onAddSlide, onPresent, onExport, onExportPdf, onOpenLibrary, onImport, slideCount, theme, onThemeChange, gesturesEnabled, onGesturesToggle, showCameraPreview, onPreviewToggle, transitionMode, onTransitionChange, presenterMinutes, onPresenterMinutesChange, deckName, onDeckNameChange, storageError, fileStatus = { state: 'local', path: null }, onSaveToDecks, canUndo, canRedo, onUndo, onRedo }) {
+export default function Navbar({ onPresent, onExport, onExportPdf, onOpenLibrary, onImport, slideCount, theme, onThemeChange, gesturesEnabled, onGesturesToggle, showCameraPreview, onPreviewToggle, transitionMode, onTransitionChange, presenterMinutes, onPresenterMinutesChange, deckName, onDeckNameChange, storageError, fileStatus = { state: 'local', path: null }, onSaveToDecks, canUndo, canRedo, onUndo, onRedo }) {
     const [menu, setMenu] = useState(null);
     const root = useRef(null);
     const fileButton = useRef(null);
@@ -51,7 +51,7 @@ export default function Navbar({ onAddSlide, onPresent, onExport, onExportPdf, o
                     <p>{linked ? `This presentation is the file decks/${fileStatus.path}. Edits are saved there automatically.` : 'This presentation is stored only in this browser.'} JSON keeps all slide content and presenter notes.</p>
                 </div>
             </div>
-            <div className="history-actions"><button className="workspace-icon" onClick={onUndo} disabled={!canUndo} aria-label="Undo" title="Undo (Ctrl+Z)"><Undo2 size={17} /></button><button className="workspace-icon" onClick={onRedo} disabled={!canRedo} aria-label="Redo" title="Redo (Ctrl+Shift+Z)"><Redo2 size={17} /></button></div>
+            <div className="history-actions"><button className="workspace-action" onClick={onUndo} disabled={!canUndo} aria-label="Undo" title="Undo (Ctrl+Z)"><Undo2 size={16} /><span className="toolbar-label">Undo</span></button><button className="workspace-action" onClick={onRedo} disabled={!canRedo} aria-label="Redo" title="Redo (Ctrl+Shift+Z)"><Redo2 size={16} /><span className="toolbar-label">Redo</span></button></div>
             <div className="toolbar-menu">
                 <button ref={settingsButton} className="workspace-action" aria-label="Settings" aria-expanded={menu === 'settings'} aria-controls="settings-menu" onClick={() => setMenu(menu === 'settings' ? null : 'settings')}><Settings2 size={17} /><span className="toolbar-label">Settings</span></button>
                 <div id="settings-menu" className="workspace-popover settings-popover" hidden={menu !== 'settings'}>
@@ -64,7 +64,6 @@ export default function Navbar({ onAddSlide, onPresent, onExport, onExportPdf, o
                     <p>Gestures activate only during presentation. Open palm: next slide. Fist: previous slide.</p>
                 </div>
             </div>
-            <button className="workspace-action new-slide-action" aria-label="New Slide" title="New Slide" onClick={onAddSlide}><Plus size={17} /><span className="new-slide-label">New Slide</span></button>
             <button className="btn btn-primary workspace-present" disabled={!slideCount} onClick={onPresent}><Play size={15} fill="currentColor" />Present</button>
         </nav>
     </header>;
