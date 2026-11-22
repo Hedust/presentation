@@ -44,6 +44,7 @@ const clampIndex = (index, length) => {
 
 const PresentationMode = ({ slides, onExit, initialIndex = 0, theme = 'dungeon', gesturesEnabled = false, onToggleGestures, showCameraPreview = true, transitionMode = 'classic', presenterMinutes = 5 }) => {
     const [currentIndex, setCurrentIndex] = useState(() => clampIndex(initialIndex, slides.length));
+    const [openedAt] = useState(currentIndex);
     const [revealStep, setRevealStep] = useState(0);
     const stepCounts = useMemo(() => slides.map(revealCount), [slides]);
     const stepCount = stepCounts[currentIndex] || 0;
@@ -353,6 +354,14 @@ const PresentationMode = ({ slides, onExit, initialIndex = 0, theme = 'dungeon',
                     </button>
                 </div>
             </div>
+
+            {/* Shown with the controls until the presenter first moves on. */}
+            {safeIndex === openedAt && step === 0 && <p className="presentation-keys glass">
+                <span><kbd>←</kbd><kbd>→</kbd> or <kbd>Space</kbd> move</span>
+                <span><kbd>N</kbd> notes</span>
+                <span><kbd>C</kbd> gestures</span>
+                <span><kbd>Esc</kbd> exit</span>
+            </p>}
 
             <button type="button" aria-label={step > 0 ? 'Previous step' : 'Previous slide'} disabled={!canGoPrevious} onClick={goToPrev} className="presentation-nav presentation-nav-prev" />
             <button type="button" aria-label={step < stepCount ? 'Next step' : 'Next slide'} disabled={!canGoNext} onClick={goToNext} className="presentation-nav presentation-nav-next" />

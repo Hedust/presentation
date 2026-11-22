@@ -34,7 +34,7 @@ export default function Navbar({ onAddSlide, onPresent, onExport, onExportPdf, o
         return () => { document.removeEventListener('pointerdown', outside); document.removeEventListener('keydown', escape); document.removeEventListener('focusin', outside); };
     }, [menu]);
     return <header className="editor-topbar" ref={root}>
-        <div className="workspace-brand"><div className="workspace-logo"><Layers size={20} /></div><div className="deck-identity">
+        <div className="workspace-brand"><button className="workspace-logo" aria-label="All presentations" title="All presentations: open, create or switch" onClick={() => { setMenu(null); onOpenLibrary(); }}><Layers size={20} /></button><div className="deck-identity">
             <input aria-label="Presentation name" className="deck-name" value={deckName} onChange={e => onDeckNameChange(e.target.value)} placeholder="Untitled presentation" />
             <span className={`save-indicator ${storageError ? 'save-failed' : storageClass}`} role={storageError ? 'alert' : 'status'} title={storageError ? undefined : storageHelp || undefined}>{storageError || storageText}</span>
         </div></div>
@@ -44,8 +44,9 @@ export default function Navbar({ onAddSlide, onPresent, onExport, onExportPdf, o
                 <div id="file-menu" className="workspace-popover file-popover" hidden={menu !== 'file'}>
                     <button onClick={() => { setMenu(null); onOpenLibrary(); }}><Layers size={16} /> Presentations</button>
                     {onSaveToDecks && <button onClick={() => { setMenu(null); onSaveToDecks(); }}><Save size={16} /> Save to decks folder</button>}
+                    <hr />
                     <label className="file-import-action"><Upload size={16} /> Import JSON<input aria-label="Import JSON" type="file" accept=".json" onChange={event => { onImport(event); setMenu(null); }} /></label>
-                    <button onClick={() => { onExport(); setMenu(null); }}><Download size={16} /> Export</button>
+                    <button onClick={() => { onExport(); setMenu(null); }}><Download size={16} /> Export JSON</button>
                     <button disabled={!slideCount} onClick={() => { setMenu(null); onExportPdf(); }}><Download size={16} /> Export PDF</button>
                     <p>{linked ? `This presentation is the file decks/${fileStatus.path}. Edits are saved there automatically.` : 'This presentation is stored only in this browser.'} JSON keeps all slide content and presenter notes.</p>
                 </div>
