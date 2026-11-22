@@ -46,7 +46,7 @@
 .presenter-view :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .presentation-shell > .presentation-topbar { animation: none; transition: opacity .25s ease; }
 .presentation-shell > .presentation-nav { border: 0; padding: 0; background: transparent; transition: opacity .25s ease; }
-.presentation-controls-hidden > .presentation-topbar, .presentation-controls-hidden > .presentation-nav { opacity: 0; pointer-events: none; }
+.presentation-controls-hidden > .presentation-topbar, .presentation-controls-hidden > .presentation-nav, .presentation-controls-hidden > .presentation-keys { opacity: 0; pointer-events: none; }
 .presentation-controls-hidden > .presentation-topbar:focus-within, .presentation-controls-hidden > .presentation-nav:focus-visible { opacity: 1; pointer-events: auto; }
 .presentation-nav:focus-visible::after { opacity: 1; transform: translateX(0); }
 .presentation-nav:disabled { cursor: default; }
@@ -63,3 +63,6 @@
 @media (prefers-reduced-motion: reduce) {
     .presentation-shell > .presentation-topbar, .presentation-shell > .presentation-nav { transition: none; }
 }
+.presentation-keys { position: absolute; left: 50%; bottom: 1.4rem; transform: translateX(-50%); z-index: 30; display: flex; flex-wrap: wrap; justify-content: center; gap: .35rem 1.3rem; width: max-content; max-width: calc(100vw - 2rem); padding: .55rem 1.1rem; border-radius: 999px; font: 500 .8rem/1.4 "Manrope", system-ui, sans-serif; color: var(--ink-soft); pointer-events: none; }
+.presentation-keys span { display: inline-flex; align-items: center; gap: .35rem; white-space: nowrap; }
+.presentation-keys kbd { min-width: 1.6em; padding: .05rem .4rem; border: 1px solid var(--glass-border); border-radius: 5px; font: 600 .75rem/1.5 var(--font-mono); color: var(--ink); text-align: center; }

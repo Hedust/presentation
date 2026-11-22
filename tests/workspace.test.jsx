@@ -56,13 +56,15 @@ test('reordering preserves selection and can be undone', () => {
 
 test('presentation starts at the selected slide, with no command execution in preview', async () => {
     seed(); const fetchSpy = vi.spyOn(globalThis, 'fetch'); render(<App />);
+    // The editor may look at the decks folder; the command slide must not run.
+    const commandCalls = () => fetchSpy.mock.calls.filter(([url]) => !String(url).startsWith('/decks/'));
     fireEvent.click(screen.getByRole('button', { name: 'Select slide 2: Demo' }));
-    expect(fetchSpy).not.toHaveBeenCalled();
+    expect(commandCalls()).toEqual([]);
     fireEvent.click(screen.getByRole('button', { name: 'Present from here' }));
     // PresentationMode is lazy-loaded; cold transforms can exceed the default 1s.
     expect(await screen.findByRole('heading', { name: 'Demo' }, { timeout: 10000 })).toBeTruthy();
     expect(screen.queryByRole('heading', { name: 'Opening', exact: true })).toBeNull();
-    expect(fetchSpy).not.toHaveBeenCalled();
+    expect(commandCalls()).toEqual([]);
 }, 15000);
 
 test('new slides recover from an empty deck and a fresh edit clears redo', () => {

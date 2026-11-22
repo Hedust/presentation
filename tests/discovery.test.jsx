@@ -34,6 +34,8 @@ test('theme discovery supports new themes and rejects invalid or duplicate IDs',
 });
 
 vi.mock('../src/utils/projectDeckFiles', () => ({
+    readDeckCatalog: async () => ({ writable: false, files: [] }),
+    watchDeckFiles: () => () => {},
     readProjectDecks: async () => ({ decks: [{ path: 'lessons/demo.json', name: 'lessons/demo', slides: [{ id: 1, type: 'text', title: 'From folder', notes: 'Keep these notes' }] }], errors: ['broken.json: Invalid JSON'] }),
 }));
 

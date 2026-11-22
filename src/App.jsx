@@ -7,7 +7,11 @@ import { normalizeSlide, normalizeSlides } from './utils/slideSchema'
 import { useDeckLibrary } from './utils/useDeckLibrary'
 import DeckLibrary from './components/DeckLibrary'
 import PrintDeck from './components/PrintDeck'
+import { X } from 'lucide-react'
 import { getTheme, isValidTheme } from './themes'
+import { useDeckFileSync } from './utils/useDeckFileSync'
+import { serializeDeck } from './utils/deckFiles'
+import { writeDeckFile } from './utils/projectDeckFiles'
 
 // Loaded only when presenting — keeps the syntax highlighter and the
 // gesture-recognition stack out of the editor view's initial bundle.
@@ -74,6 +78,9 @@ function readLegacyRecord() {
   return { ...stored, name, theme: getStoredTheme(), transitionMode, importBackup, presenterMinutes: 5, blocked: !!stored.error };
 }
 
+const fileNameOf = name => `${name.trim().replace(/[<>:"/\\|?*]/g, '-').replace(/^\.+/, '') || 'presentation'}.json`;
+const isTyping = () => document.activeElement instanceof Element && !!document.activeElement.closest('input, textarea, select');
+
 function DeckEditor({ record, onRecordChange, onOpenLibrary, libraryError, legacyProtected }) {
   const [initialDeck] = useState(() => ({ slides: record.slides, error: record.error || '' }));
   const { slides, update: setSlides, undo, redo, endGroup, canUndo, canRedo } = useDeckHistory(initialDeck.slides);
@@ -85,6 +92,8 @@ function DeckEditor({ record, onRecordChange, onOpenLibrary, libraryError, legac
   const [savePaused, setSavePaused] = useState(!!initialDeck.error);
   const [importBackup, setImportBackup] = useState(record.importBackup);
   const [importNotice, setImportNotice] = useState('');
+  const [backupLabel, setBackupLabel] = useState('Undo import');
+  const [fileUpdate, setFileUpdate] = useState(null);
   const slidesRef = useRef(slides);
   const importReader = useRef(null);
   useEffect(() => () => { importReader.current?.abort(); }, []);
@@ -136,6 +145,47 @@ function DeckEditor({ record, onRecordChange, onOpenLibrary, libraryError, legac
   useEffect(() => {
     try { localStorage.setItem('deck-transition', transitionMode); } catch { /* preference only */ }
   }, [transitionMode]);
+
+  // The linked file in the decks folder changed outside the app.
+  const sourceFile = record.sourceFile;
+  const handleFileChange = useCallback((next, { initial }) => {
+    const previous = slidesRef.current;
+    setSavePaused(false);
+    setSlides(next);
+    if (initial) {
+      setImportBackup(previous);
+      setBackupLabel('Restore browser version');
+      setImportNotice(`decks/${sourceFile} was different from the copy in this browser, so the file was loaded.`);
+      return;
+    }
+    const before = new Map(previous.map(slide => [slide.id, JSON.stringify(slide)]));
+    const ids = next.filter(slide => before.get(slide.id) !== JSON.stringify(slide)).map(slide => slide.id);
+    const kept = new Set(next.map(slide => slide.id));
+    setFileUpdate({ ids, count: ids.length + previous.filter(slide => !kept.has(slide.id)).length });
+    if (ids.length && !isTyping()) setSelectedId(ids[0]);
+  }, [setSlides, sourceFile]);
+  const fileSync = useDeckFileSync({ path: sourceFile, slides, onFileChange: handleFileChange });
+
+  useEffect(() => {
+    if (!fileUpdate) return;
+    const timer = setTimeout(() => setFileUpdate(null), 8000);
+    return () => clearTimeout(timer);
+  }, [fileUpdate]);
+
+  const handleSaveToDecks = async () => {
+    const path = fileSync.state === 'missing' ? sourceFile : fileNameOf(deckName);
+    try {
+      const result = await writeDeckFile(path, serializeDeck(slidesRef.current), null);
+      if (result.conflict && path !== sourceFile) {
+        setImportNotice(`decks/${path} already exists. Rename this presentation, then save it again.`);
+        return;
+      }
+      if (path === sourceFile) fileSync.refresh(); else onRecordChange(recordId, { sourceFile: path });
+      setImportNotice(`Saved as decks/${path}. Edits now go to that file, and changes made to the file appear here.`);
+    } catch {
+      setImportNotice('Could not save to the decks folder. Check that "npm run dev" is still running.');
+    }
+  };
 
   const selectSlide = useCallback((id) => { setSelectedId(id); endGroup(); }, [endGroup]);
 
@@ -203,10 +253,10 @@ function DeckEditor({ record, onRecordChange, onOpenLibrary, libraryError, legac
   };
 
   const handleExport = () => {
-    const dataStr = JSON.stringify(slides, null, 2);
+    const dataStr = serializeDeck(slides);
     const dataUri = URL.createObjectURL(new Blob([dataStr], { type: 'application/json' }));
 
-    const exportFileDefaultName = `${deckName.trim().replace(/[<>:"/\\|?*]/g, '-') || 'presentation'}.json`;
+    const exportFileDefaultName = fileNameOf(deckName);
 
     const linkElement = document.createElement('a');
     linkElement.setAttribute('href', dataUri);
@@ -233,6 +283,7 @@ function DeckEditor({ record, onRecordChange, onOpenLibrary, libraryError, legac
         if (Array.isArray(importedSlides)) {
           const backup = slidesRef.current;
           setImportBackup(backup);
+          setBackupLabel('Undo import');
           try {
             localStorage.setItem('deck-before-import', JSON.stringify(backup));
             setImportNotice('Import complete. Undo import restores the previous slides. Keep a JSON backup if a save warning appears.');
@@ -262,6 +313,12 @@ function DeckEditor({ record, onRecordChange, onOpenLibrary, libraryError, legac
     setImportBackup(null);
     setImportNotice('Previous deck restored.');
     try { localStorage.removeItem('deck-before-import'); } catch { /* restored in memory */ }
+  };
+
+  const dismissNotice = () => {
+    setImportNotice('');
+    setImportBackup(null);
+    try { localStorage.removeItem('deck-before-import'); } catch { /* the notice is hidden either way */ }
   };
 
   if (isPrinting) return <PrintDeck slides={slides} deckName={deckName} theme={theme} onClose={() => setIsPrinting(false)} />;
@@ -305,6 +362,8 @@ function DeckEditor({ record, onRecordChange, onOpenLibrary, libraryError, legac
             deckName={deckName}
             onDeckNameChange={handleDeckName}
             storageError={libraryError || storageError}
+            fileStatus={{ state: fileSync.state, path: sourceFile }}
+            onSaveToDecks={fileSync.writable && ['local', 'missing'].includes(fileSync.state) ? handleSaveToDecks : null}
             canUndo={canUndo}
             canRedo={canRedo}
             onUndo={undo}
@@ -312,7 +371,12 @@ function DeckEditor({ record, onRecordChange, onOpenLibrary, libraryError, legac
           />
           {(importNotice || importBackup) && <div className="workspace-notice" role="status">
             <span>{importNotice || 'A deck from before your last import is available.'}</span>
-            {importBackup && <button className="workspace-action" onClick={undoImport}>Undo import</button>}
+            {importBackup && <button className="workspace-action" onClick={undoImport}>{backupLabel}</button>}
+            <button className="workspace-icon" aria-label="Dismiss notice" title={importBackup ? 'Dismiss and keep the current slides' : 'Dismiss'} onClick={dismissNotice}><X size={16} /></button>
+          </div>}
+          {fileUpdate && <div className="workspace-notice file-update-notice" role="status">
+            <span>Updated from decks/{sourceFile}{fileUpdate.count ? ` · ${fileUpdate.count} ${fileUpdate.count === 1 ? 'slide' : 'slides'} changed` : ''}</span>
+            <button className="workspace-action" onClick={() => { undo(); setFileUpdate(null); }}>Undo</button>
           </div>}
           <EditorWorkspace
             slides={slides}
@@ -325,6 +389,7 @@ function DeckEditor({ record, onRecordChange, onOpenLibrary, libraryError, legac
             onDelete={handleDelete}
             onAdd={handleAddSlide}
             onPresent={handlePresent}
+            updatedIds={fileUpdate?.ids}
           />
         </>
       )}
