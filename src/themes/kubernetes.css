@@ -1,0 +1,130 @@
+/* Kubernetes: deep navy surfaces, cluster-blue controls, amber details.
+   Scoped to this theme and discovered automatically; no font downloads needed.
+   The palette matches the week 5 diagrams in media/week5-k8s-*.svg. */
+[data-theme="kubernetes"] {
+  color-scheme: dark;
+  --paper: #0b1526;
+  --paper-2: #0f1b2d;
+  --surface: #15243b;
+  --ink: #eef3fb;
+  --ink-soft: #c9d5e6;
+  --muted: #9fb0c8;
+  --line: #2b4062;
+  --line-strong: #3b5375;
+  --accent: #5b93ff;
+  --accent-deep: #326ce5;
+  --accent-bright: #9dbdff;
+  --accent-soft: rgba(91, 147, 255, 0.14);
+  --accent-ring: rgba(91, 147, 255, 0.5);
+  --glow-soft: rgba(50, 108, 229, 0.18);
+  --glow-strong: rgba(91, 147, 255, 0.3);
+  --k8s-amber: #ffad4d;
+  --k8s-amber-soft: rgba(255, 173, 77, 0.1);
+  --text-primary: var(--ink);
+  --text-secondary: var(--ink-soft);
+  --text-muted: var(--muted);
+  --glass-bg: var(--surface);
+  --glass-border: var(--line);
+  --glass-border-hover: var(--line-strong);
+  --font-main: "Segoe UI", system-ui, sans-serif;
+  --font-display: "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Cascadia Code", Consolas, monospace;
+}
+
+[data-theme="kubernetes"] ::selection { background: var(--accent-deep); color: #ffffff; }
+
+/* The editor has its own muted text token and UI font defaults. */
+[data-theme="kubernetes"] .workspace-app {
+  --ui-muted: var(--muted);
+  font-family: var(--font-main);
+}
+[data-theme="kubernetes"] .deck-library,
+[data-theme="kubernetes"] .deck-library h2 {
+  font-family: var(--font-main);
+}
+[data-theme="kubernetes"] :focus-visible {
+  outline: 2px solid var(--accent-bright);
+  outline-offset: 3px;
+}
+[data-theme="kubernetes"] .btn-primary {
+  background: var(--accent-deep);
+  border-color: var(--accent-deep);
+  color: #ffffff;
+  text-shadow: none;
+  box-shadow: none;
+}
+[data-theme="kubernetes"] .btn-primary:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+/* Match the editor preview and audience background. The workspace itself
+   retains its panel layout; .app::before styles the audience backdrop. */
+[data-theme="kubernetes"] .workspace-stage {
+  background: var(--paper-2);
+}
+[data-theme="kubernetes"] .slide-preview-canvas,
+[data-theme="kubernetes"] .app::before {
+  background:
+    radial-gradient(ellipse at 100% 0%, var(--glow-soft), transparent 60%),
+    radial-gradient(ellipse at 0% 100%, var(--k8s-amber-soft), transparent 55%),
+    var(--paper);
+}
+[data-theme="kubernetes"] .app::after { background-image: none; }
+[data-theme="kubernetes"] .present-title { text-shadow: none; letter-spacing: -0.02em; }
+[data-theme="kubernetes"] .present-code-panel {
+  background: var(--paper-2);
+  border-color: var(--line-strong);
+}
+/* Room-readable code while presenting. The highlighter sets font sizes inline
+   (13px on <code>), so only !important can override them. Height drives the
+   size so the tallest snippets still fit on a scaled laptop display. */
+[data-theme="kubernetes"] .presentation-content .present-code-layout { max-width: 1560px; }
+[data-theme="kubernetes"] .presentation-content .present-code-explained .present-code-body {
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+}
+[data-theme="kubernetes"] .presentation-content .present-code-panel pre {
+  font-size: clamp(0.875rem, 2vh, 1.35rem) !important;
+}
+[data-theme="kubernetes"] .presentation-content .present-code-panel code {
+  font-size: inherit !important;
+}
+[data-theme="kubernetes"] .command-preview pre {
+  background: var(--paper-2);
+  color: var(--ink-soft);
+}
+[data-theme="kubernetes"] .present-comparison-column:nth-child(2) {
+  border-top-color: var(--k8s-amber);
+  background: var(--k8s-amber-soft);
+}
+
+/* Slide text formatting: Title size, Text size, Alignment and the Markdown
+   toolbar in Slide properties. */
+[data-theme="kubernetes"] .format-choice:has(input:checked) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+[data-theme="kubernetes"] .format-toolbar { background: var(--paper); }
+
+/* Scale-out wipe: Classic lasts 760ms and swaps slides at 350ms. A circle
+   radius of 75% covers the corners, so coverage stays full and opaque from
+   45% through 60%. */
+[data-theme="kubernetes"] .slide-wipe {
+  background: var(--surface);
+  animation: kubernetes-wipe 0.76s ease-in-out both;
+}
+[data-theme="kubernetes"] .slide-wipe svg { display: none; }
+/* A plain seven-sided ring replaces the fallback flame. */
+[data-theme="kubernetes"] .slide-wipe::before {
+  content: "";
+  width: 140px;
+  height: 140px;
+  background: radial-gradient(circle, transparent 0 30px, var(--accent) 31px);
+  clip-path: polygon(50% 0%, 89% 19%, 98% 61%, 72% 95%, 28% 95%, 2% 61%, 11% 19%);
+}
+@keyframes kubernetes-wipe {
+  0% { clip-path: circle(0% at 50% 50%); }
+  45%, 60% { clip-path: circle(75% at 50% 50%); }
+  100% { clip-path: circle(0% at 50% 50%); }
+}
