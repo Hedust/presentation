@@ -15,7 +15,7 @@ test('storage failure is visible and export remains available', async () => {
     render(<App />);
     expect((await screen.findByRole('alert')).textContent).toMatch(/save|saved|storage/i);
     fireEvent.click(screen.getByRole('button', { name: 'File', exact: true }));
-    expect(screen.getByRole('button', { name: 'Export', exact: true }).disabled).toBe(false);
+    expect(screen.getByRole('button', { name: 'Export JSON', exact: true }).disabled).toBe(false);
 });
 
 test('empty import is supported and the previous deck can be restored', async () => {
