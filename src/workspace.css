@@ -126,7 +126,7 @@
 
 /* Stage: the slide, its controls, then notes and timing */
 .workspace-stage { display: flex; flex-direction: column; gap: 12px; padding: 16px 20px; }
-.stage-preview-wrap { flex: none; width: min(100%, max(320px, calc((100dvh - 476px) * 16 / 9))); margin: auto; }
+.stage-preview-wrap { flex: none; width: min(100%, max(320px, calc((100dvh - 504px) * 16 / 9))); margin: auto; }
 .slide-preview { width: 100%; aspect-ratio: 16 / 9; position: relative; overflow: hidden; border-radius: 6px; background: var(--paper); box-shadow: var(--ui-shadow-lg); }
 .slide-preview-canvas { width: 1280px; height: 720px; padding: 64px; transform-origin: top left; display: flex; align-items: center; justify-content: center; overflow: hidden; font-family: var(--font-main); color: var(--ink); background: radial-gradient(ellipse at top right, var(--accent-soft), transparent 65%), var(--paper); }
 .slide-preview-canvas .present-title { font-size: calc(64px * var(--slide-title-scale, 1)); }
@@ -138,6 +138,23 @@
 .slide-preview-canvas .present-link-button { font-family: var(--font-main); }
 .command-preview pre { background: #111; color: #ddd; text-align: left; font: 22px/1.6 var(--font-mono); padding: 30px; border-radius: 10px; margin: 25px auto; max-width: 100%; white-space: pre-wrap; overflow-wrap: anywhere; }
 .command-preview p { font-size: 20px; color: var(--ink-soft); }
+/* Editing on the slide. The frame is the editor's, so it uses a chrome colour that shows on every theme. */
+.stage-hint { flex: none; margin: 0; text-align: center; font-size: 12px; color: var(--ui-muted); }
+.slide-preview-canvas .slide-editable, .slide-preview-canvas .slide-code-click { cursor: text; border-radius: 6px; outline: 3px dashed transparent; outline-offset: 8px; transition: outline-color .15s ease; }
+.slide-preview-canvas .slide-editable:hover, .slide-preview-canvas .slide-code-click:hover { outline-color: rgba(83, 157, 245, .7); }
+.slide-preview-canvas .slide-editable:focus, .slide-preview-canvas .slide-code-click:focus-visible { outline: 3px solid var(--ui-info); }
+.slide-preview-canvas .slide-editable:empty { min-width: 4em; min-height: 1.2em; }
+.slide-preview-canvas .slide-editable:empty::before { content: attr(data-placeholder); opacity: .45; }
+.slide-preview-canvas .slide-code-editor { display: block; width: 100%; min-height: 4em; padding: 0; border: 0; outline: 3px solid var(--ui-info); outline-offset: 8px; border-radius: 6px; resize: none; background: transparent; color: #e8e8e8; font: 1.1rem/1.5 var(--font-mono); white-space: pre; overflow: auto; }
+.slide-format-bar { position: fixed; z-index: 60; transform: translateX(-50%); display: flex; align-items: center; gap: 2px; padding: 5px 8px; border-radius: 9999px; background: var(--ui-card); color: var(--ui-text); box-shadow: var(--ui-shadow-lg); font: 700 12px/1 var(--ui-font); white-space: nowrap; }
+.slide-format-bar form, .slide-format-bar > span:not(.format-bar-divider) { display: flex; align-items: center; gap: 4px; }
+.slide-format-bar button { display: inline-grid; place-items: center; min-width: 30px; height: 30px; padding: 0 6px; border: 0; border-radius: 9999px; background: transparent; color: var(--ui-soft); font: inherit; cursor: pointer; }
+.slide-format-bar button:hover { background: rgba(255, 255, 255, .1); color: var(--ui-text); }
+.slide-format-bar button:focus-visible, .slide-format-bar input:focus-visible { outline: 2px solid var(--ui-text); outline-offset: 1px; }
+.slide-format-bar .format-bar-color { min-width: 0; width: 22px; height: 22px; padding: 0; margin: 0 2px; background: var(--swatch); box-shadow: 0 0 0 1px rgba(255, 255, 255, .25) inset; }
+.slide-format-bar .format-bar-color:hover { background: var(--swatch); transform: scale(1.15); }
+.format-bar-divider { width: 1px; height: 18px; margin: 0 5px; background: var(--ui-border); }
+.slide-format-bar input { width: 260px; height: 30px; padding: 0 12px; border: 0; border-radius: 9999px; background: var(--ui-raised); color: var(--ui-text); font: 400 14px var(--ui-font); box-shadow: var(--ui-inset); }
 .workspace-app .step-preview-controls { margin-top: 10px; color: var(--ui-muted); font-size: 12px; }
 .stage-controls { flex: none; display: flex; align-items: center; justify-content: center; gap: 12px; }
 .notes-dock { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) 200px; gap: 16px; padding: 14px 16px 2px; border-radius: 8px; background: var(--ui-raised); }

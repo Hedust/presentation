@@ -2,13 +2,13 @@ import { useMemo, useState } from 'react';
 import SlidePreview from './SlidePreview';
 import { revealCount } from '../utils/reveal';
 
-export default function StepPreview({ slide }) {
+export default function StepPreview({ slide, edit }) {
     const [enabled, setEnabled] = useState(false);
     const [step, setStep] = useState(0);
     const count = useMemo(() => revealCount(slide), [slide]);
     const current = Math.min(step, count);
     return <>
-        <SlidePreview slide={slide} revealStep={enabled && count ? current : Infinity} />
+        <SlidePreview slide={slide} revealStep={enabled && count ? current : Infinity} edit={enabled && count ? undefined : edit} />
         {count > 0 && <div className="step-preview-controls">
             <label><input type="checkbox" checked={enabled} onChange={e => { setEnabled(e.target.checked); setStep(0); }} /> Preview steps</label>
             {enabled && <>
