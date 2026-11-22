@@ -38,3 +38,8 @@ Only `title` and `type` matter for a minimal slide; everything else is optional.
 | `plannedSeconds` | planned time for the slide |
 | `titleSize`, `textSize` | `small`, `normal`, `large`, `xlarge` |
 | `textAlign` | `auto`, `left`, `center`, `right`, `justify` |
+| `imageSize`, `codeSize` | `small`, `normal`, `large`, `xlarge` |
+| `imageFit` | `auto` (the layout decides), `contain` (whole image), `cover` (fill the frame) |
+| `imageCaption` | short text under the image |
+| `codeHighlight` | highlighted code lines such as `"2, 5-7"` |
+| `background` | a hex colour such as `#1e293b`, or an image address (`/media/<file>` or `https://…`), for this slide only |

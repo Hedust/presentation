@@ -1,4 +1,4 @@
-import { isTextSize, TEXT_ALIGNMENTS } from './slideFormat';
+import { IMAGE_FITS, isTextSize, slideBackground, TEXT_ALIGNMENTS } from './slideFormat';
 
 export const normalizeSlide = (slide, fallbackId = Date.now()) => ({
   id: (typeof slide?.id === 'string' && slide.id) || (typeof slide?.id === 'number' && Number.isFinite(slide.id)) ? slide.id : fallbackId,
@@ -24,6 +24,12 @@ export const normalizeSlide = (slide, fallbackId = Date.now()) => ({
   titleSize: isTextSize(slide?.titleSize) ? slide.titleSize : 'normal',
   textSize: isTextSize(slide?.textSize) ? slide.textSize : 'normal',
   textAlign: TEXT_ALIGNMENTS.includes(slide?.textAlign) ? slide.textAlign : 'auto',
+  imageSize: isTextSize(slide?.imageSize) ? slide.imageSize : 'normal',
+  imageFit: IMAGE_FITS.includes(slide?.imageFit) ? slide.imageFit : 'auto',
+  imageCaption: typeof slide?.imageCaption === 'string' ? slide.imageCaption : '',
+  codeSize: isTextSize(slide?.codeSize) ? slide.codeSize : 'normal',
+  codeHighlight: typeof slide?.codeHighlight === 'string' ? slide.codeHighlight : '',
+  background: typeof slide?.background === 'string' && slideBackground(slide.background) ? slide.background.trim() : '',
 })
 
 // Normalize a stored, imported or file deck. `fallbackId(index)` only applies

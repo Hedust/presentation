@@ -52,7 +52,7 @@ export function EditableCode({ code, edit, children }) {
         field.setRangeText('  ', field.selectionStart, field.selectionEnd, 'end');
         edit.onChange('code', field.value);
     };
-    return <textarea className="slide-code-editor" aria-label="Code on the slide" autoFocus spellCheck={false} rows={Math.max(3, (code || '').split('\n').length)}
+    return <textarea className="slide-code-editor" data-slide-edit="code" aria-label="Code on the slide" autoFocus spellCheck={false} rows={Math.max(3, (code || '').split('\n').length)}
         value={code || ''} onChange={event => edit.onChange('code', event.target.value)} onKeyDown={onKeyDown}
         onBlur={() => { setEditing(false); edit.onEndEdit?.(); }} />;
 }

@@ -54,7 +54,7 @@ export default function EditorWorkspace({ slides, selectedId, onSelect, onChange
                 {slide ? <SlideInspector slide={slide} onChange={onChange} onEndEdit={onEndEdit} /> : <p className="inspector-empty">Select or add a slide to edit its content.</p>}
             </div>
         </main>
-        <SlideFormatBar />
+        <SlideFormatBar slide={slide} edit={edit} />
         <footer className="editor-status" role="status">
             <span>{slide ? <>Slide <b>{index + 1}</b> of {slides.length}</> : 'No slides yet'}</span>
             <span>Planned <b>{clock(planned)}</b> of {clock(targetMinutes * 60)} target{untimed > 0 && slides.length > 0 ? ` · ${untimed} untimed ${untimed === 1 ? 'slide shares' : 'slides share'} the rest` : ''}</span>
