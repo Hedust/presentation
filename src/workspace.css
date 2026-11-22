@@ -15,6 +15,11 @@
 .deck-name:hover { border-bottom-color: var(--line-strong); }
 .save-indicator { font-size: 10px; color: var(--ui-muted); line-height: 1.5; }
 .save-indicator::before { content: ''; display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: #83ae88; margin-right: 6px; vertical-align: middle; }
+.save-indicator.save-local::before { background: var(--ui-muted); }
+.save-indicator.save-busy::before { background: #d9a441; animation: save-pulse 1s ease-in-out infinite; }
+.save-indicator.save-warning { color: var(--ink); }
+.save-indicator.save-warning::before { background: #d9a441; }
+@keyframes save-pulse { 50% { opacity: .35; } }
 .save-failed { color: #f5a49e; }
 .save-failed::before { background: currentColor; }
 [data-theme="studio"] .save-failed { color: #a51d20; }
@@ -39,6 +44,9 @@
 .file-import-action:hover, .file-import-action:focus-within { background: var(--accent-soft); }
 .file-import-action input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
 .workspace-notice { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 24px; border-bottom: 1px solid var(--line); background: var(--accent-soft); color: var(--ink-soft); font-size: 12px; }
+/* Floats over the stage so a live file update does not move the layout. */
+.file-update-notice { position: fixed; top: 86px; left: 50%; transform: translateX(-50%); z-index: 40; width: max-content; max-width: calc(100vw - 32px); padding: 6px 8px 6px 16px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--surface); color: var(--ink); box-shadow: var(--shadow-md); }
+.file-update-notice span { min-width: 0; overflow-wrap: anywhere; }
 .workspace-tabs { display: none; }
 .editor-workspace { display: grid; grid-template-columns: 210px minmax(0, 1fr) 294px; min-height: calc(100dvh - 76px); }
 .workspace-slides, .workspace-properties { background: var(--surface); min-width: 0; }
@@ -48,6 +56,9 @@
 .panel-heading span { font-size: 10px; color: var(--ui-muted); margin-left: 5px; }
 .slide-navigator { list-style: none; display: flex; flex-direction: column; gap: 13px; }
 .navigator-item { position: relative; display: flex; align-items: flex-start; gap: 5px; min-width: 0; }
+.navigator-item.is-updated .slide-select { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; animation: slide-updated 1.2s ease-out 2; }
+@keyframes slide-updated { from { outline-color: transparent; } 40% { outline-color: var(--accent-bright, var(--accent)); } }
+@media (prefers-reduced-motion: reduce) { .navigator-item.is-updated .slide-select, .save-indicator.save-busy::before { animation: none; } }
 .navigator-item-meta { display: flex; width: 23px; flex-shrink: 0; flex-direction: column; align-items: center; gap: 9px; color: var(--ui-muted); font-size: 10px; padding-top: 6px; }
 .slide-drag-handle { background: none; border: 0; color: var(--ui-muted); touch-action: none; cursor: grab !important; padding: 4px; }
 .slide-drag-handle:active { cursor: grabbing !important; }

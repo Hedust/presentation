@@ -21,3 +21,6 @@
 .project-decks { border-top: 1px solid var(--line-strong); margin-top: 24px; padding-top: 20px; }
 .project-decks h3 { font-size: 17px; }
 .project-decks .library-warning { overflow-wrap: anywhere; }
+.library-open .library-location { display: flex; align-items: center; gap: 5px; }
+.library-open .library-location svg { color: inherit; }
+.library-hint code { font-size: 11px; }

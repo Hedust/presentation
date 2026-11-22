@@ -4,9 +4,9 @@ import { CSS } from '@dnd-kit/utilities';
 import { GripVertical } from 'lucide-react';
 import SlidePreview from './SlidePreview';
 
-function NavigatorItem({ slide, index, selected, onSelect }) {
+function NavigatorItem({ slide, index, selected, updated, onSelect }) {
     const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({ id: slide.id });
-    return <li ref={setNodeRef} style={{ transform: CSS.Transform.toString(transform), transition, zIndex: isDragging ? 2 : undefined }} className={`navigator-item ${selected ? 'is-selected' : ''} ${isDragging ? 'is-dragging' : ''}`}>
+    return <li ref={setNodeRef} style={{ transform: CSS.Transform.toString(transform), transition, zIndex: isDragging ? 2 : undefined }} className={`navigator-item ${selected ? 'is-selected' : ''} ${isDragging ? 'is-dragging' : ''} ${updated ? 'is-updated' : ''}`}>
         <div className="navigator-item-meta"><span>{String(index + 1).padStart(2, '0')}</span>
             <button ref={setActivatorNodeRef} {...attributes} {...listeners} className="slide-drag-handle" aria-label={`Reorder slide ${index + 1}`} title="Drag to reorder. Keyboard: Space, arrows, Space."><GripVertical size={16} /></button>
         </div>
@@ -19,7 +19,7 @@ function NavigatorItem({ slide, index, selected, onSelect }) {
     </li>;
 }
 
-export default function SlideNavigator({ slides, selectedId, onSelect, onReorder, grid = false }) {
+export default function SlideNavigator({ slides, selectedId, onSelect, onReorder, grid = false, updatedIds }) {
     const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }), useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }));
     const onDragEnd = ({ active, over }) => {
         if (!over || active.id === over.id) return;
@@ -29,7 +29,7 @@ export default function SlideNavigator({ slides, selectedId, onSelect, onReorder
     return <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
         <SortableContext items={slides.map(s => s.id)} strategy={rectSortingStrategy}>
             <ol className={`slide-navigator ${grid ? 'navigator-grid' : ''}`} aria-label="Slides">
-                {slides.map((slide, index) => <NavigatorItem key={slide.id} slide={slide} index={index} selected={slide.id === selectedId} onSelect={onSelect} />)}
+                {slides.map((slide, index) => <NavigatorItem key={slide.id} slide={slide} index={index} selected={slide.id === selectedId} updated={!!updatedIds?.includes(slide.id)} onSelect={onSelect} />)}
             </ol>
         </SortableContext>
     </DndContext>;

@@ -4,7 +4,7 @@ import SlideInspector from './SlideInspector';
 import SlideNavigator from './SlideNavigator';
 import StepPreview from './StepPreview';
 
-export default function EditorWorkspace({ slides, selectedId, onSelect, onChange, onEndEdit, onReorder, onDuplicate, onDelete, onAdd, onPresent }) {
+export default function EditorWorkspace({ slides, selectedId, onSelect, onChange, onEndEdit, onReorder, onDuplicate, onDelete, onAdd, onPresent, updatedIds }) {
     const [mobilePanel, setMobilePanel] = useState('preview');
     const [grid, setGrid] = useState(false);
     const index = Math.max(0, slides.findIndex(s => s.id === selectedId));
@@ -24,7 +24,7 @@ export default function EditorWorkspace({ slides, selectedId, onSelect, onChange
         <main className={`editor-workspace mobile-${mobilePanel} ${grid ? 'workspace-grid-view' : ''}`}>
             <section id="panel-slides" className="workspace-slides" aria-label="Slide list">
                 <div className="panel-heading"><h2>Slides <span>{slides.length}</span></h2><button className="workspace-icon" onClick={() => setGrid(!grid)} aria-label={grid ? 'Show editor' : 'Show slide overview'} title={grid ? 'Show editor' : 'Show slide overview'}>{grid ? <PanelLeft size={17} /> : <LayoutGrid size={17} />}</button></div>
-                <SlideNavigator slides={slides} selectedId={slide?.id} onSelect={select} onReorder={onReorder} grid={grid} />
+                <SlideNavigator slides={slides} selectedId={slide?.id} onSelect={select} onReorder={onReorder} grid={grid} updatedIds={updatedIds} />
                 <button className="add-slide-inline" onClick={() => { onAdd(); setMobilePanel('properties'); setGrid(false); }}><Plus size={16} /> Add a slide</button>
             </section>
             <section id="panel-preview" className="workspace-stage" aria-label="Preview panel">

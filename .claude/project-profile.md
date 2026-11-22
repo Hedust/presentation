@@ -7,4 +7,4 @@
 - **Testing:** logic-only — no tests for themes, decks or styling
 - **Run / UI:** `npm run dev` → http://localhost:5173
 - **Preferred frameworks:** none fixed; gstack browser QA for visual checks is fine
-- **Notes:** UI and code in English, chat in Hungarian. Theme-dependent styling must also go into `src/themes/_template.css`.
+- **Notes:** Decks in `decks/` are live files: while `npm run dev` runs, editing the JSON updates the open app at once and app edits are saved back (see `decks/README.md`), so change deck content by editing the file. UI and code in English, chat in Hungarian. Theme-dependent styling must also go into `src/themes/_template.css`.

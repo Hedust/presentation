@@ -1,12 +1,25 @@
 import { useEffect, useRef, useState } from 'react';
-import { Plus, Play, Download, Upload, Settings2, ChevronDown, Undo2, Redo2, Layers } from 'lucide-react';
+import { Plus, Play, Download, Upload, Settings2, ChevronDown, Undo2, Redo2, Layers, Save } from 'lucide-react';
 import { THEME_LIST } from '../themes';
 
-export default function Navbar({ onAddSlide, onPresent, onExport, onExportPdf, onOpenLibrary, onImport, slideCount, theme, onThemeChange, gesturesEnabled, onGesturesToggle, showCameraPreview, onPreviewToggle, transitionMode, onTransitionChange, presenterMinutes, onPresenterMinutesChange, deckName, onDeckNameChange, storageError, canUndo, canRedo, onUndo, onRedo }) {
+// Where the open presentation is stored, in the words shown under its name.
+const describeStorage = ({ state, path }) => ({
+    local: ['save-local', 'Saved in this browser only', 'This presentation exists only in this browser. Use File → Save to decks folder to keep it as a file.'],
+    connecting: ['save-busy', `Opening decks/${path}…`, ''],
+    synced: ['save-live', `Live file · decks/${path}`, 'Every edit is saved to this file, and changes made to the file appear here at once.'],
+    saving: ['save-busy', `Saving to decks/${path}…`, ''],
+    missing: ['save-warning', `decks/${path} is missing · saved in this browser only`, 'The linked file was moved or deleted. Use File → Save to decks folder to create it again.'],
+    invalid: ['save-warning', `decks/${path} is not a valid deck · edits stay in this browser`, 'The file must be a JSON array of slides. Syncing resumes as soon as the file is fixed.'],
+    offline: ['save-warning', 'Local server not responding · saved in this browser', 'Start "npm run dev" again to keep syncing with the decks folder.'],
+}[state]);
+
+export default function Navbar({ onAddSlide, onPresent, onExport, onExportPdf, onOpenLibrary, onImport, slideCount, theme, onThemeChange, gesturesEnabled, onGesturesToggle, showCameraPreview, onPreviewToggle, transitionMode, onTransitionChange, presenterMinutes, onPresenterMinutesChange, deckName, onDeckNameChange, storageError, fileStatus = { state: 'local', path: null }, onSaveToDecks, canUndo, canRedo, onUndo, onRedo }) {
     const [menu, setMenu] = useState(null);
     const root = useRef(null);
     const fileButton = useRef(null);
     const settingsButton = useRef(null);
+    const [storageClass, storageText, storageHelp] = describeStorage(fileStatus);
+    const linked = !!fileStatus.path && fileStatus.state !== 'missing';
     useEffect(() => {
         if (!menu) return;
         const outside = event => { if (!root.current?.contains(event.target)) setMenu(null); };
@@ -23,17 +36,18 @@ export default function Navbar({ onAddSlide, onPresent, onExport, onExportPdf, o
     return <header className="editor-topbar" ref={root}>
         <div className="workspace-brand"><div className="workspace-logo"><Layers size={20} /></div><div className="deck-identity">
             <input aria-label="Presentation name" className="deck-name" value={deckName} onChange={e => onDeckNameChange(e.target.value)} placeholder="Untitled presentation" />
-            <span className={`save-indicator ${storageError ? 'save-failed' : ''}`} role={storageError ? 'alert' : 'status'}>{storageError || 'Saved in this browser'}</span>
+            <span className={`save-indicator ${storageError ? 'save-failed' : storageClass}`} role={storageError ? 'alert' : 'status'} title={storageError ? undefined : storageHelp || undefined}>{storageError || storageText}</span>
         </div></div>
         <nav className="workspace-toolbar" aria-label="Deck actions">
             <div className="toolbar-menu">
                 <button ref={fileButton} className="workspace-action" aria-expanded={menu === 'file'} aria-controls="file-menu" onClick={() => setMenu(menu === 'file' ? null : 'file')}>File <ChevronDown size={13} /></button>
                 <div id="file-menu" className="workspace-popover file-popover" hidden={menu !== 'file'}>
                     <button onClick={() => { setMenu(null); onOpenLibrary(); }}><Layers size={16} /> Presentations</button>
+                    {onSaveToDecks && <button onClick={() => { setMenu(null); onSaveToDecks(); }}><Save size={16} /> Save to decks folder</button>}
                     <label className="file-import-action"><Upload size={16} /> Import JSON<input aria-label="Import JSON" type="file" accept=".json" onChange={event => { onImport(event); setMenu(null); }} /></label>
                     <button onClick={() => { onExport(); setMenu(null); }}><Download size={16} /> Export</button>
                     <button disabled={!slideCount} onClick={() => { setMenu(null); onExportPdf(); }}><Download size={16} /> Export PDF</button>
-                    <p>JSON keeps all slide content and presenter notes.</p>
+                    <p>{linked ? `This presentation is the file decks/${fileStatus.path}. Edits are saved there automatically.` : 'This presentation is stored only in this browser.'} JSON keeps all slide content and presenter notes.</p>
                 </div>
             </div>
             <div className="history-actions"><button className="workspace-icon" onClick={onUndo} disabled={!canUndo} aria-label="Undo" title="Undo (Ctrl+Z)"><Undo2 size={17} /></button><button className="workspace-icon" onClick={onRedo} disabled={!canRedo} aria-label="Redo" title="Redo (Ctrl+Shift+Z)"><Redo2 size={17} /></button></div>
